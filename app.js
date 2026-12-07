@@ -2717,6 +2717,24 @@
       if (!currentStream) openEntryScreen();
       if (navigator.onLine) setTimeout(drainOutbox, 1200);
 
+      // ---------- أزرار الفتح السريع (السورة / الأدعية) ----------
+      (function () {
+        document.addEventListener("click", function (e) {
+          const btn = e.target && e.target.closest ? e.target.closest(".jump-btn") : null;
+          if (!btn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const id = btn.getAttribute("data-jump");
+          const pill = document.querySelector('.nav-pill[data-view="duas"]');
+          if (pill) pill.click();
+          const target = document.getElementById(id);
+          if (target) {
+            target.classList.remove("hidden");
+            setTimeout(function () { target.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+          }
+        }, true);
+      })();
+
       // Hydrate IndexedDB mirror (and recover if localStorage was empty)
       openIdb().then((db) => {
         if (!db) return;
