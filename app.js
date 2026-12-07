@@ -2131,12 +2131,7 @@
       }
 
       // ---------- المساعد الأونلاين (بدون مفتاح) ----------
-      // ---------- البوابة الموحدة ----------
-      // كل الردود تعدي من البوابة الأول (مفتاح Groq محفوظ في إعدادات البوابة، مش هنا)
-      const GATEWAY_URL = "https://study-gateway.fars77pro.workers.dev";
-      const GATEWAY_MODELS = ["groq/openai/gpt-oss-120b"];
-      const MODEL_URL = "https://text.pollinations.ai/openai";
-      const DIRECT_MODEL = "openai-fast";
+      const MODEL_URL = "https://study-gateway.fars77pro.workers.dev/v1/chat/completions";
       let modelFails = 0;
       let modelPausedUntil = 0;
 
@@ -2159,41 +2154,6 @@
         ].filter(Boolean).join("\n");
       }
 
-      async function askUnified(systemPrompt, user, timeoutMs) {
-        const targets = [];
-        if (GATEWAY_URL) {
-          for (const m of GATEWAY_MODELS) targets.push({ url: GATEWAY_URL + "/v1/chat/completions", model: m, ms: timeoutMs, via: "gateway" });
-        }
-        targets.push({ url: MODEL_URL, model: DIRECT_MODEL, ms: timeoutMs, via: "direct" });
-        let lastErr = null;
-        for (const t of targets) {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), t.ms);
-          try {
-            const res = await fetch(t.url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                model: t.model,
-                messages: [{ role: "system", content: systemPrompt }, { role: "user", content: user }]
-              }),
-              signal: ctrl.signal
-            });
-            clearTimeout(timer);
-            if (!res.ok) throw new Error("http " + res.status);
-            try { window.__lastModelRoute = t.via + ":" + (res.headers.get("x-gateway-provider") || t.model); } catch (e) {}
-            const data = await res.json();
-            const out = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
-            if (!out || !String(out).trim()) throw new Error("empty");
-            return String(out).trim();
-          } catch (e) {
-            clearTimeout(timer);
-            lastErr = e;
-          }
-        }
-        throw lastErr || new Error("all providers failed");
-      }
-
       async function askModel(text, att, knowledge) {
         if (modelFails >= 3 && Date.now() < modelPausedUntil) throw new Error("paused");
         let user = text;
@@ -2204,24 +2164,25 @@
             ? text + "\n\n[نص اتقرأ آليًا (OCR) من صورة أرفقها الطالب. الكلمات غالبًا صح لكن الأرقام ممكن تكون غلط — استخدمه كأساس للرد، ولو فيه مواعيد أو أرقام مهمة قول له يتأكد منها.]\n" + read.slice(0, 4000)
             : text + "\n\n[الطالب أرفق صورة ومقدرناش نقرا اللي فيها. قول له كده واطلب منه يكتب اللي فيها.]";
         }
+        const body = JSON.stringify({ model: "groq/openai/gpt-oss-120b", messages: [{ role: "system", content: modelSystemPrompt(knowledge || "") }, { role: "user", content: user }] });
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 20000);
         try {
-          const out = await askUnified(modelSystemPrompt(knowledge || ""), user, 15000);
+          const res = await fetch(MODEL_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error("http");
+          const data = await res.json();
+          const out = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
+          if (!out || !String(out).trim()) throw new Error("empty");
           modelFails = 0;
-          return out;
+          return String(out).trim();
         } catch (e) {
+          clearTimeout(timer);
           modelFails++;
           if (modelFails >= 3) modelPausedUntil = Date.now() + 30000;
           throw e;
         }
       }
-
-      function warmGateway() {
-        if (!GATEWAY_URL) return;
-        const ping = () => { fetch(GATEWAY_URL + "/healthz", { cache: "no-store" }).catch(() => {}); };
-        ping();
-        setInterval(ping, 600000);
-      }
-      warmGateway();
 
       // ---------- المحادثة والحالات الثلاثة ----------
       let aiHistory = storage.get("study_ai_history", []);
