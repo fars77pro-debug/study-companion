@@ -1,4 +1,4 @@
-const CACHE = "rafeek-v2";
+const CACHE = "rafeek-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app.js", "./corpus.js"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => {}));
