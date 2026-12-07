@@ -2673,8 +2673,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="corpus.js?v=1796631348"></script>
-  <script src="app.js?v=1796631348"></script>
+  <script src="corpus.js?v=1796631472"></script>
+  <script src="app.js?v=1796631472"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       var hadController = !!navigator.serviceWorker.controller;
@@ -2688,7 +2688,7 @@
       var reg = null;
       function poke() { try { if (reg) reg.update(); } catch (e) {} }
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js").then(function (r) { reg = r; }).catch(function () {});
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { reg = r; }).catch(function () {});
       });
       document.addEventListener("visibilitychange", function () { if (!document.hidden) poke(); });
       setInterval(function () { if (!document.hidden) poke(); }, 15 * 60 * 1000);
