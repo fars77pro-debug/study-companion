@@ -2165,26 +2165,22 @@
             : text + "\n\n[الطالب أرفق صورة ومقدرناش نقرا اللي فيها. قول له كده واطلب منه يكتب اللي فيها.]";
         }
         const body = JSON.stringify({ model: "openai-fast", messages: [{ role: "system", content: modelSystemPrompt(knowledge || "") }, { role: "user", content: user }] });
-        for (let attempt = 0; attempt < 2; attempt++) {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 12000);
-          try {
-            const res = await fetch(MODEL_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: ctrl.signal });
-            clearTimeout(timer);
-            if (!res.ok) throw new Error("http");
-            const data = await res.json();
-            const out = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
-            if (!out || !String(out).trim()) throw new Error("empty");
-            modelFails = 0;
-            return String(out).trim();
-          } catch (e) {
-            clearTimeout(timer);
-            if (attempt === 1) {
-              modelFails++;
-              if (modelFails >= 3) modelPausedUntil = Date.now() + 5 * 60000;
-              throw e;
-            }
-          }
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 20000);
+        try {
+          const res = await fetch(MODEL_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error("http");
+          const data = await res.json();
+          const out = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
+          if (!out || !String(out).trim()) throw new Error("empty");
+          modelFails = 0;
+          return String(out).trim();
+        } catch (e) {
+          clearTimeout(timer);
+          modelFails++;
+          if (modelFails >= 3) modelPausedUntil = Date.now() + 30000;
+          throw e;
         }
       }
 
@@ -2227,7 +2223,7 @@
           aiChatBox.appendChild(w);
           return;
         }
-        aiHistory.forEach((m) => {
+        aiHistory.forEach((m, msgIdx) => {
           const div = document.createElement("div");
           div.className = `ai-msg ${m.role === "user" ? "user" : "bot"}`;
           if (m.att && m.att.kind === "image" && m.att.dataUrl) {
@@ -2257,6 +2253,21 @@
             const c = document.createElement("div");
             c.innerHTML = chip;
             div.appendChild(c.firstChild);
+          }
+          if (m.down) {
+            const card = document.createElement("div");
+            card.className = "ai-down";
+            const note = document.createElement("div");
+            note.className = "ai-down-text";
+            note.textContent = "المساعد الأونلاين مش رادّ دلوقتي. الرد اللي فوق من معرفة التطبيق، مش من المساعد.";
+            const again = document.createElement("button");
+            again.type = "button";
+            again.className = "ai-down-btn";
+            again.textContent = "جرّب تاني";
+            again.addEventListener("click", () => retryAnswer(msgIdx, again));
+            card.appendChild(note);
+            card.appendChild(again);
+            div.appendChild(card);
           }
           aiChatBox.appendChild(div);
         });
@@ -2289,10 +2300,10 @@
         } catch (e) {}
       }
 
-      function finishMessage(msg, answer, source) {
+      function finishMessage(msg, answer, source, down) {
         sendGap(msg.content || "", answer, source, Date.now());
         msg.status = "done";
-        aiHistory.push({ role: "bot", content: answer, answeredBy: source, ts: Date.now() });
+        aiHistory.push({ role: "bot", content: answer, answeredBy: source, ts: Date.now(), down: !!down });
         saveHistory();
         renderAiChat();
       }
@@ -2335,7 +2346,7 @@
           const answer = await askModel(msg.content || "", msg.att || null, knowledge);
           finishMessage(msg, answer, knowledge ? "model+knowledge" : "model");
         } catch (e) {
-          await new Promise((r) => setTimeout(r, 4000));
+          await new Promise((r) => setTimeout(r, 1500));
           try {
             const retry = await askModel(msg.content || "", msg.att || null, knowledge);
             finishMessage(msg, retry, knowledge ? "model+knowledge" : "model");
@@ -2343,7 +2354,7 @@
           } catch (e2) {}
           logGap(msg);
           const fallback = entry && entry.tag === "dynamic" ? knowledge : catchAllReply(msg.content || "");
-          finishMessage(msg, fallback || catchAllReply(msg.content || ""), "local");
+          finishMessage(msg, fallback || catchAllReply(msg.content || ""), "local", true);
         }
       }
 
@@ -2518,8 +2529,50 @@
         btn.addEventListener("click", () => submitMessage(btn.dataset.prompt, null));
       });
 
+      async function retryAnswer(idx, btn) {
+        const m = aiHistory[idx];
+        if (!m || m.role !== "bot") return;
+        let q = "";
+        for (let i = idx - 1; i >= 0; i--) {
+          if (aiHistory[i].role === "user") { q = aiHistory[i].content || ""; break; }
+        }
+        if (btn) { btn.disabled = true; btn.textContent = "بنسأل…"; }
+        modelFails = 0;
+        modelPausedUntil = 0;
+        try {
+          const entry = coachMatch(q);
+          const knowledge = entryFacts(entry, q);
+          const ans = await askModel(q, null, knowledge);
+          m.content = ans;
+          m.answeredBy = knowledge ? "model+knowledge" : "model";
+          m.down = false;
+          saveHistory();
+          renderAiChat();
+        } catch (e) {
+          if (btn) { btn.disabled = false; btn.textContent = "لسه مش رادّ — جرّب تاني"; }
+          showToast("المساعد لسه مش رادّ، جرّب كمان شوية");
+        }
+      }
+
+      function restartAssistant() {
+        aiHistory = [];
+        modelFails = 0;
+        modelPausedUntil = 0;
+        pendingAtt = null;
+        if (attachInput) attachInput.value = "";
+        renderAttachPreview();
+        saveHistory();
+        renderAiChat();
+        showToast("المساعد اترجع تاني وجاهز");
+      }
+
+      const restartBtn = document.getElementById("restartAiBtn");
+      if (restartBtn) restartBtn.addEventListener("click", restartAssistant);
+
       document.getElementById("clearAiChatBtn").addEventListener("click", () => {
         aiHistory = [];
+        modelFails = 0;
+        modelPausedUntil = 0;
         saveHistory();
         renderAiChat();
       });
