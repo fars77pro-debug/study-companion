@@ -2065,7 +2065,8 @@
         if (!cfg) return "";
         const goal = stats.goalMinutes || 120;
         const left = Math.max(0, goal - (stats.minutes || 0));
-        const subjName = asked || "مادتك";
+        const inStream = !!(asked && cfg.subjects.some((x) => coachNorm(x.name) === coachNorm(asked)));
+        const subjName = inStream ? asked : "مادتك";
         const options = {
           plan: [
             `لو محتاج نقطة بداية: ${subjName} أول بلوك النهاردة.`,
@@ -2080,7 +2081,7 @@
             `راجع ${subjName} الأول، وبعدها اللي بعدها.`,
             `ورقة الغلطات أهم من إعادة القراءة.`
           ],
-          subject: asked ? [`في ${cfg.name}، ${asked} هي اللي تبدأ بيها دلوقتي.`] : [],
+          subject: inStream ? [`في ${cfg.name}، ${asked} هي اللي تبدأ بيها دلوقتي.`] : [],
           stream: [`موادك في ${cfg.name}: ${cfg.subjects.map((x) => x.name).join("، ")}.`],
           human: [`مهما كان اللي حاسس بيه، بلوك واحد في ${subjName} النهاردة بيفرق.`],
           app: [`وشعبتك المحفوظة: ${cfg.name}.`],
@@ -2288,6 +2289,7 @@
           "لو السؤال بعيد عن المذاكرة أو عن التطبيق: رد في سطر واحد مفيد، وبعدها رجّع الكلام للمذاكرة في سطر تاني.",
           "لو سألك عن نفسك أو عن الموديل: قول إنك مساعد التطبيق، وشغال على موديل openai/gpt-oss-120b عن طريق بوابة التطبيق (Groq). متقولش إنك ChatGPT ولا إنك من OpenAI.",
           "ممنوع تخترع أرقام أو قيود الطالب مقالها: لو قال «ساعة» خطط لساعة، لو قال «٣ خطوات» اعمل ٣، ولو مقالش مدة متقولش «٢٥ دقيقة» كأنها حقيقته — قول «بلوك صغير» أو اسأله.",
+          "لو سأل عن مادة مش من مواد شعبته: اشرح طريقة مذاكرتها لو ده مفيد، بس متقولوش يبدأ بيها ومتحطهاش في خطته.",
           "لو طلب امتحان: لو المادة مش واضحة اسأله عنها في سطر، ولو واضحة اكتب ٣ إلى ٥ أسئلة حقيقية على المادة دي وإجابة نموذجية قصيرة.",
           `الشعبة: ${cfg ? cfg.name : "غير محددة"}. المواد: ${subs}.`,
           `دقايق المذاكرة النهاردة: ${stats.minutes || 0} من ${stats.goalMinutes || 120}.`,
@@ -2478,6 +2480,10 @@
         }
         const entry = coachMatch(msg.content || "");
         const knowledge = entryFacts(entry, msg.content || "");
+        if (entry && entry.id === "one-step") {
+          finishMessage(msg, coachReply(msg.content || "", msg.att || null), "local");
+          return;
+        }
         try {
           if (msg.att && msg.att.kind === "image") {
             if (pendingOcr && pendingOcr.att === msg.att) { try { await pendingOcr.promise; } catch (e) {} }
