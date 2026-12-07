@@ -2496,7 +2496,7 @@
             return;
           } catch (e2) {}
           logGap(msg);
-          const fallback = entry && entry.tag === "dynamic" ? knowledge : catchAllReply(msg.content || "");
+          const fallback = coachReply(msg.content || "", msg.att || null);
           finishMessage(msg, fallback || catchAllReply(msg.content || ""), "local", true);
         }
       }
