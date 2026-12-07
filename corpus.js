@@ -274,6 +274,7 @@ window.CORPUS_C = [
 ];
 
 window.CORPUS_D = [
+  { id: "which-subject-now", tag: "dynamic", keys: ["مادة ايه ابدأ", "ماده ايه ابدأ", "ابدأ بأي مادة", "ابدأ باي ماده", "اي مادة ابدأ", "اني مادة ابدأ", "ابدأ بإيه"], answer: (ctx) => ctx.whichNow() },
   { id: "one-step", tag: "focus", keys: ["اهم حاجة", "اهم خطوة", "خطوة واحدة", "اهم حاجه", "اهم خطوه"], answer: (ctx) => ctx.whichNow() },
   { id: "plan-now", tag: "dynamic", keys: ["خطة الليلة", "خطة النهاردة", "نظملي وقتي", "خطة لليوم", "ابدأ ازاي دلوقتي", "عايز خطة"], answer: (ctx, q) => ctx.tonightPlan(q) },
   { id: "progress", tag: "dynamic", keys: ["تقدمي", "كام دقيقة ذاكرت", "احصائياتي", "عديت هدفي", "مذاكرتش قد ايه"], answer: (ctx) => ctx.progress() },
