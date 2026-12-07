@@ -1842,6 +1842,38 @@
     .jump-btn:hover { background: #0f3a2e; }
     .jump-btn:active { transform: translateY(1px); }
     .jump-ico { font-size: 15px; }
+  
+    .restart-btn {
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      font-weight: 700;
+    }
+    .restart-btn:hover { background: #0f3a2e; }
+    .ai-down {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fff4e5;
+      border: 1px solid #e0a94a;
+      color: #5a3a00;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .ai-down-text { margin-bottom: 6px; }
+    .ai-down-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 14px;
+      min-height: 32px;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ai-down-btn:disabled { opacity: 0.7; cursor: default; }
   </style>
 </head>
 <body>
@@ -2532,6 +2564,7 @@
       <div class="panel coach-panel">
         <div class="panel-title">
           <span>مساعد رفيق</span>
+          <button class="icon-btn restart-btn" id="restartAiBtn" type="button">↻ إعادة تشغيل المساعد</button>
           <button class="icon-btn" id="clearAiChatBtn" type="button">مسح المحادثة</button>
         </div>
 
@@ -2697,8 +2730,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="corpus.js?v=1796634619"></script>
-  <script src="app.js?v=1796634619"></script>
+  <script src="corpus.js?v=1796658709"></script>
+  <script src="app.js?v=1796658709"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       var hadController = !!navigator.serviceWorker.controller;
