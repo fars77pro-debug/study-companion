@@ -1665,7 +1665,7 @@
           name: "أدبي",
           palette: "arts",
           goalMinutes: 150,
-          desc: "للي هدفه إعلام أو حقوق أو تجارة. التاريخ والجغرافيا بياخدوا الوقت، والإحصاء بيوقّع.",
+          desc: "للي هدفه إعلام أو حقوق أو تجارة. التاريخ والجغرافيا بياخدوا وقت كبير، والإحصاء بيوقّع ناس كتير.",
           subjects: [
             { key: "arabic", name: "اللغة العربية", marks: 80, kind: "lang" },
             { key: "english", name: "اللغة الأجنبية الأولى", marks: 60, kind: "lang" },
@@ -1920,7 +1920,7 @@
       }
 
       function fallbackHelpText() {
-        return "أنا شغال على حاجات محددة، ومش هخترع إجابة مش متأكد منها.\nاسألني عن: خطة الليلة أو الأسبوع، أيام قبل الامتحان، التركيز والتسويف، إزاي تراجع مادة معينة، أو أي مادة في شعبتك.\nولو سؤالك عن حاجة في المنهج نفسه (تعريف أو مسألة)، اكتب اسم الباب والمادة وأنا أقولك إزاي تذاكره، ومش هدّعي إني بحل مسألة مش شايفها.";
+        return typeof catchAllReply === "function" ? catchAllReply("") : "قولي إنت واقف فين دلوقتي في المذاكرة وأنا أبدأ معاك من هناك.";
       }
 
       function coachContext() {
@@ -1939,7 +1939,7 @@
       }
 
       // ---------- المساعد: مطابقة المعنى ----------
-      const COACH = COACH_CORPUS.concat(CORPUS_B, CORPUS_C, CORPUS_D);
+      const COACH = COACH_CORPUS.concat(CORPUS_B, CORPUS_C, CORPUS_D, (typeof CORPUS_E !== "undefined" ? CORPUS_E : []));
 
       function coachMatch(q) {
         const qn = coachNorm(q);
@@ -1963,14 +1963,14 @@
               if (qTokens.some((qt) => qt === t || (t.length >= 4 && (qt.indexOf(t) === 0 || t.indexOf(qt) === 0)))) hit++;
             });
             const ratio = hit / kt.length;
-            if (ratio >= 0.6) s = Math.max(s, ratio * 8 + hit * 0.4);
+            if (ratio >= 0.75) s = Math.max(s, ratio * 8 + hit * 0.4);
           });
           if (s > bestScore) {
             bestScore = s;
             best = e;
           }
         });
-        return bestScore >= 4 ? best : null;
+        return bestScore >= 6 ? best : null;
       }
 
       function imageNote(att) {
@@ -2039,11 +2039,40 @@
         return pickFresh(null, "tail_" + tag + "_" + (currentStream || "x"), options[tag] || options.misc);
       }
 
+      // ---------- لما مفيش مطابقة ومفيش موديل: نرد على أقرب باب ----------
+      function catchAllReply(q) {
+        const cfg = streamCfg();
+        const subj = cfg ? subjectForHour(cfg, currentHourFloat()) : null;
+        const sn = subj ? subj.name : "أول مادة في يومك";
+        const n = coachNorm(q || "");
+        const has = (arr) => arr.some((k) => n.indexOf(coachNorm(k)) !== -1);
+
+        if (has(["وقت", "خطة", "نظم", "جدول", "امتحان", "يومي", "النهاردة", "بكرة", "اسبوع"])) {
+          return "خلينا نمسكها بالوقت: بلوك واحد ٢٥ دقيقة في " + sn + " دلوقتي، وبعده ٥ دقايق راحة.\nلو الوقت ضيق، ابدأ بأصغر جزء في المادة (٣ صفحات أو ٥ مسائل) ومتفتحش الباب من أوله.\nولو عايز تقسيم كامل لليوم، اكتب «خطة الليلة».";
+        }
+        if (has(["مش قادر", "تسويف", "تركيز", "موبايل", "زهقت", "ملل", "بضيع", "بأجل"])) {
+          return "الحل مش إرادة أكتر. حدد بلوك ١٥ دقيقة واحدة في " + sn + "، وسيب الموبايل في أوضة تانية مش على الصامت جانبك.\nلو لسه مش قادر، اكتب أول سؤال هتحله في ورقة، وابدأ منه هو بس.";
+        }
+        if (has(["مراجعة", "راجع", "نسيان", "بحفظ", "مش فاكر", "بنسي", "تثبيت"])) {
+          return "المراجعة استرجاع، مش قراءة: اقفل الكتاب واكتب اللي فاكره في " + sn + "، وبعدها افتح وصحح.\nاللي هتنساه هو اللي ترجعله، مش كل الباب.\nوبعد كده راجع بعد يوم، ٣ أيام، أسبوع.";
+        }
+        if (has(["رياضيات", "فيزياء", "كيمياء", "احياء", "عربي", "انجليزي", "فرنساوي", "تاريخ", "جغرافيا", "احصاء", "فلسفة", "علم نفس", "مسألة"])) {
+          return "في " + sn + ": ابدأ بالمسألة/السؤال مش بالشرح. حل ٣ مسائل من غير ما تبص، وبعدها افتح وحلل الغلط.\nلو مسألة مش عارفها، اكتبها هنا وأنا أقولك تبدأ منين، مش هدّعي إني شايفها.";
+        }
+        if (has(["خايف", "تعبان", "اهلي", "ضغط", "قلق", "مبسوط", "زهقان", "حاسس"])) {
+          return "الكلام ده له خطوة عملية واحدة: بلوك واحد صغير في " + sn + " النهاردة، وبس. مش لازم تعوّض كل اللي فات.\nولو الضغط من البيت، خد قرار واحد صغير معاهم بدل نقاش طويل، وارجع اشتغل.";
+        }
+        if (has(["التطبيق", "الموقع", "البرنامج", "شعبة", "وضع", "تذكير", "اشعار", "ازرار", "اعدادات"])) {
+          return "التطبيق فيه خمس أقسام: استوديو التركيز، مواعيد الدروس، أفضل الأوقات، المساعد، والأدعية.\nلو مش عارف تبدأ: اختار شعبتك، وبعدها وضع بومودورو ٢٥ دقيقة ومهمة واحدة.\nواكتب «التطبيق ده» أو «الاوضاع» لو عايز تفاصيل أكتر.";
+        }
+        return "خلينا نمسكها عملي: اكتب في سطر واحد إنت واقف فين في " + sn + " (باب معين، أو مسألة، أو إنك مش عارف تبدأ).\nوأنا أقسّمها معاك لبلوك واحد تقدر تعمله النهاردة.\nولو سؤالك عن التطبيق نفسه، اكتب «التطبيق ده».";
+      }
+
       function coachReply(q, att) {
         if (att && att.kind === "image") return imageNote(att);
         const ctx = coachContext();
         const entry = coachMatch(q);
-        if (!entry) return ctx.fallbackHelp();
+        if (!entry) return catchAllReply(q);
         const body = typeof entry.answer === "function" ? entry.answer(ctx, q) : entry.answer;
         const tag = entry.tag || "misc";
         const opener = pickFresh(null, "open_" + entry.id, OPENERS[tag] || OPENERS.misc);
@@ -2463,13 +2492,31 @@
       }
 
       // ---------- سجل الأسئلة اللي المساعد ما غطاهاش (على جهاز الطالب بس) ----------
+      function gapText() {
+        const log = storage.get("study_gap_log", []) || [];
+        const lines = log.map((g) => `${new Date(g.ts).toISOString()} | ${g.stream} | ${g.q}`);
+        return "أسئلة المساعد ما عرفهاش (رفيق المذاكرة المتكامل)\n" + lines.join("\n");
+      }
+
+      function gapFeedback(text) {
+        const f = document.getElementById("gapFeedback");
+        if (f) f.textContent = text || "";
+      }
+
       function renderGapLog() {
         const box = document.getElementById("gapList");
         if (!box) return;
         const log = storage.get("study_gap_log", []) || [];
+        const count = document.getElementById("gapCount");
+        const shareBtn = document.getElementById("gapShareBtn");
+        const clearBtn = document.getElementById("gapClearBtn");
+        if (count) count.textContent = log.length ? `عدد الأسئلة: ${log.length}` : "";
+        if (shareBtn) shareBtn.classList.toggle("hidden", !log.length);
+        if (clearBtn) clearBtn.classList.toggle("hidden", !log.length);
+        if (!log.length) gapFeedback("");
         box.innerHTML = "";
         if (!log.length) {
-          box.textContent = "مفيش أسئلة متسجلة.";
+          box.textContent = "مفيش أسئلة متسجلة لحد دلوقتي. أول سؤال المساعد ما يعرفهوش هيظهر هنا، وإنت اللي تقرر تبعته.";
           return;
         }
         log.slice().reverse().forEach((g) => {
@@ -2498,19 +2545,34 @@
         ["mouseup", "mouseleave", "touchend", "touchcancel"].forEach((ev) => line.addEventListener(ev, stop));
         const close = document.getElementById("gapCloseBtn");
         if (close) close.addEventListener("click", () => toggleGapModal(false));
-        const exp = document.getElementById("gapExportBtn");
-        if (exp) exp.addEventListener("click", () => {
+        const shareBtn = document.getElementById("gapShareBtn");
+        if (shareBtn) shareBtn.addEventListener("click", async () => {
           const log = storage.get("study_gap_log", []) || [];
-          const lines = log.map((g) => `${new Date(g.ts).toISOString()} | ${g.stream} | ${g.q}`);
-          const blob = new Blob(["أسئلة المساعد غير المغطاة\n" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "assistant-gaps-" + todayKey() + ".txt";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
+          if (!log.length) { renderGapLog(); return; }
+          const text = gapText();
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: "أسئلة المساعد ما عرفهاش", text: text });
+              gapFeedback("اتبعتت. شكرًا، ده اللي بيخلي التطبيق يتحسن.");
+              return;
+            } catch (e) {
+              if (e && e.name === "AbortError") return;
+            }
+          }
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              gapFeedback("اتنسخ. الصقه في أي رسالة أو ملاحظة تبعتها.");
+              return;
+            }
+          } catch (e) {}
+          try {
+            const mail = "mailto:?subject=" + encodeURIComponent("أسئلة المساعد ما عرفهاش") + "&body=" + encodeURIComponent(text);
+            window.location.href = mail;
+            gapFeedback("فتحتلك البريد وفيه النص جاهز. ابعتة على العنوان اللي تحبه.");
+          } catch (e) {
+            gapFeedback("مقدرتش أفتح المشاركة. جرّب تنسخ الأسئلة من القائمة فوق.");
+          }
         });
         const clr = document.getElementById("gapClearBtn");
         if (clr) clr.addEventListener("click", () => { storage.set("study_gap_log", []); renderGapLog(); });
