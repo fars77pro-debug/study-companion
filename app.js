@@ -2480,7 +2480,7 @@
         }
         const entry = coachMatch(msg.content || "");
         const knowledge = entryFacts(entry, msg.content || "");
-        if (entry && entry.id === "one-step") {
+        if (entry && (entry.id === "one-step" || entry.id === "which-subject-now")) {
           finishMessage(msg, coachReply(msg.content || "", msg.att || null), "local");
           return;
         }
