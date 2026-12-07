@@ -2055,40 +2055,106 @@
         return list[idx];
       }
 
-      function personalTail(tag) {
+      function personalTail(tag, asked) {
         const cfg = streamCfg();
         if (!cfg) return "";
         const goal = stats.goalMinutes || 120;
         const left = Math.max(0, goal - (stats.minutes || 0));
-        const subj = subjectForHour(cfg, currentHourFloat());
+        const subjName = asked || "مادتك";
         const options = {
           plan: [
-            `لو محتاج نقطة بداية: ${subj.name} أول بلوك النهاردة.`,
+            `لو محتاج نقطة بداية: ${subjName} أول بلوك النهاردة.`,
             `وفاضل لك ${left} دقيقة على هدف النهاردة.`,
             `والمواد اللي عندك: ${cfg.subjects.map((x) => x.name).slice(0, 3).join("، ")}.`
           ],
           focus: [
-            `اختار مهمة واحدة في ${subj.name} وابدأ.`,
+            `اختار مهمة واحدة في ${subjName} وابدأ.`,
             `لسه ${left} دقيقة على هدف النهاردة، وبلوك واحد بيحرك الرقم.`
           ],
           revision: [
-            `راجع ${subj.name} الأول، وبعدها اللي بعدها.`,
+            `راجع ${subjName} الأول، وبعدها اللي بعدها.`,
             `ورقة الغلطات أهم من إعادة القراءة.`
           ],
-          subject: [`في ${cfg.name}، ${subj.name} هي اللي تبدأ بيها دلوقتي.`],
+          subject: asked ? [`في ${cfg.name}، ${asked} هي اللي تبدأ بيها دلوقتي.`] : [],
           stream: [`موادك في ${cfg.name}: ${cfg.subjects.map((x) => x.name).join("، ")}.`],
-          human: [`مهما كان اللي حاسس بيه، بلوك واحد في ${subj.name} النهاردة بيفرق.`],
+          human: [`مهما كان اللي حاسس بيه، بلوك واحد في ${subjName} النهاردة بيفرق.`],
           app: [`وشعبتك المحفوظة: ${cfg.name}.`],
-          misc: [`و${subj.name} من موادك، فطبّق الكلام عليها.`]
+          misc: [`و${subjName} هي أولوية النهاردة، فطبّق الكلام عليها.`]
         };
         return pickFresh(null, "tail_" + tag + "_" + (currentStream || "x"), options[tag] || options.misc);
       }
 
+      // ---------- المادة اللي الطالب سأل عنها (مش الساعة) ----------
+      const SUBJECT_NAMES = [
+        { name: "الرياضيات", words: ["رياضيات", "رياضه", "الرياضه"] },
+        { name: "الفيزياء", words: ["فيزياء", "فيزيا"] },
+        { name: "الكيمياء", words: ["كيمياء", "كيميا"] },
+        { name: "الأحياء", words: ["احياء", "الاحياء"] },
+        { name: "الإحصاء", words: ["احصاء", "الاحصاء"] },
+        { name: "التاريخ", words: ["تاريخ"] },
+        { name: "الجغرافيا", words: ["جغرافيا"] },
+        { name: "اللغة العربية", words: ["عربي", "عربيه", "لغه عربيه", "العربيه"] },
+        { name: "اللغة الإنجليزية", words: ["انجليزي", "انجليزيه", "انجلش", "english"] },
+        { name: "الفرنساوي", words: ["فرنساوي", "فرنسي", "francais"] },
+        { name: "الفلسفة", words: ["فلسفه"] },
+        { name: "علم النفس", words: ["علم النفس", "سيكولوجي"] }
+      ];
+
+      // كلمات بتدل على المادة من غير ما يكون اسمها مكتوب
+      const SUBJECT_TOPICS = [
+        { name: "الكيمياء", words: ["اكسده", "اختزال", "عضويه", "تفاعل", "مركب", "ذره", "ايون"] },
+        { name: "الرياضيات", words: ["جبر", "هندسه", "تفاضل", "تكامل", "معادله", "معادلات", "متتابعه", "لوغاريتم", "مصفوفه"] },
+        { name: "الفيزياء", words: ["ميكانيكا", "كهربيه", "موجه", "نيوتن", "سرعه", "عزم"] },
+        { name: "الأحياء", words: ["وراثه", "خليه", "تنفس", "دوره دمويه", "هرمون"] },
+        { name: "الإحصاء", words: ["احتمال", "احتمالات", "توزيع", "تباين", "انحراف معياري", "وسيط"] },
+        { name: "التاريخ", words: ["حرب", "ثوره", "معاهده", "عصر", "خليفه", "حملة"] },
+        { name: "الجغرافيا", words: ["خرايط", "خرائط", "مناخ", "تضاريس", "تعداد", "موقع"] },
+        { name: "اللغة العربية", words: ["نحو", "بلاغه", "اعراب", "نصوص", "تعبير", "ادب", "قصيده"] },
+        { name: "اللغة الإنجليزية", words: ["grammar", "essay", "vocabulary", "translation"] },
+        { name: "الفلسفة", words: ["منطق", "اخلاق", "ميتافيزيقا"] },
+        { name: "علم النفس", words: ["نفسيه", "سلوك", "ادراك", "ذاكره"] }
+      ];
+
+      const SUBJECT_START = {
+        "الرياضيات": "ابدأ بالمعادلة نفسها: اكتبها، حدد المطلوب، واكتب القانون اللي هتستخدمه قبل أي حساب.",
+        "الفيزياء": "ارسم الموقف، واكتب المعطيات بالوحدات، وبعدها اختار القانون.",
+        "الكيمياء": "اكتب المعادلة (متفاعلات ونواتج) وحدد المطلوب قبل أي كلام.",
+        "الأحياء": "ارسم واكتب المصطلح، وبعدها قارن بين العمليتين.",
+        "الإحصاء": "احفظ خطوات نوع المسألة كتسلسل، وبعدها حل ٣ مسائل من النوع ده.",
+        "التاريخ": "رتّب: السبب، الحدث، النتيجة. التواريخ آخر حاجة تحفظها.",
+        "الجغرافيا": "الخريطة في إيدك: موقع، سبب، نتيجة.",
+        "اللغة العربية": "نص أو قاعدة واحدة في الجلسة، وبعدها أسئلة عليها.",
+        "اللغة الإنجليزية": "قطعة قصيرة و٥ أسئلة، والكلمات الجديدة في ورقة.",
+        "الفرنساوي": "قطعة قصيرة و٥ أسئلة، والتصريف في ورقة.",
+        "الفلسفة": "مقدمة، رأي، مثال. مقال واحد في الجلسة.",
+        "علم النفس": "مصطلح واحد + التجربة اللي بتدعمه."
+      };
+
+      function subjectFromQuestion(q) {
+        const n = coachNorm(q || "");
+        if (!n) return "";
+        const hit = (list) => {
+          for (const s of list) {
+            if (s.words.some((w) => n.indexOf(coachNorm(w)) !== -1)) return s.name;
+          }
+          return "";
+        };
+        const cfg = streamCfg();
+        if (cfg) {
+          for (const s of cfg.subjects) {
+            const nm = coachNorm(s.name);
+            if (nm && n.indexOf(nm) !== -1) return s.name;
+          }
+        }
+        const named = hit(SUBJECT_NAMES);
+        if (named) return named;
+        return hit(SUBJECT_TOPICS);
+      }
+
       // ---------- لما مفيش مطابقة ومفيش موديل: نرد على أقرب باب ----------
       function catchAllReply(q) {
-        const cfg = streamCfg();
-        const subj = cfg ? subjectForHour(cfg, currentHourFloat()) : null;
-        const sn = subj ? subj.name : "أول مادة في يومك";
+        const asked = subjectFromQuestion(q);
+        const sn = asked || "مادتك";
         const n = coachNorm(q || "");
         const has = (arr) => arr.some((k) => n.indexOf(coachNorm(k)) !== -1);
 
@@ -2102,7 +2168,8 @@
           return "المراجعة استرجاع، مش قراءة: اقفل الكتاب واكتب اللي فاكره في " + sn + "، وبعدها افتح وصحح.\nاللي هتنساه هو اللي ترجعله، مش كل الباب.\nوبعد كده راجع بعد يوم، ٣ أيام، أسبوع.";
         }
         if (has(["رياضيات", "فيزياء", "كيمياء", "احياء", "عربي", "انجليزي", "فرنساوي", "تاريخ", "جغرافيا", "احصاء", "فلسفة", "علم نفس", "مسألة"])) {
-          return "في " + sn + ": ابدأ بالمسألة/السؤال مش بالشرح. حل ٣ مسائل من غير ما تبص، وبعدها افتح وحلل الغلط.\nلو مسألة مش عارفها، اكتبها هنا وأنا أقولك تبدأ منين، مش هدّعي إني شايفها.";
+          const start = SUBJECT_START[asked] || "ابدأ بالسؤال نفسه مش بالشرح: حل ٣ أسئلة من غير ما تبص، وبعدها افتح وحلل الغلط.";
+          return "في " + sn + ": " + start + "\nلو السؤال مش عارف تبدأ فيه، اكتبه هنا وأنا أقولك أول خطوة، مش هدّعي إني شايفه.";
         }
         if (has(["خايف", "تعبان", "اهلي", "ضغط", "قلق", "مبسوط", "زهقان", "حاسس"])) {
           return "الكلام ده له خطوة عملية واحدة: بلوك واحد صغير في " + sn + " النهاردة، وبس. مش لازم تعوّض كل اللي فات.\nولو الضغط من البيت، خد قرار واحد صغير معاهم بدل نقاش طويل، وارجع اشتغل.";
@@ -2121,7 +2188,7 @@
         const body = typeof entry.answer === "function" ? entry.answer(ctx, q) : entry.answer;
         const tag = entry.tag || "misc";
         const opener = entry.noOpener ? "" : pickFresh(null, "open_" + entry.id, OPENERS[tag] || OPENERS.misc);
-        const tail = personalTail(tag);
+        const tail = personalTail(tag, subjectFromQuestion(q));
         const closer = Math.random() < 0.35 ? pickFresh(null, "close_" + entry.id, CLOSERS) : "";
         let out = opener ? opener + "\n" + body : body;
         if (tail) out += "\n" + tail;
