@@ -1882,10 +1882,10 @@
     <nav class="app-nav" aria-label="أقسام التطبيق">
       <button class="nav-pill active" data-view="all" type="button">الكل (عرض متكامل)</button>
       <button class="nav-pill" data-view="studio" type="button">استوديو التركيز والمهام</button>
-      <button class="nav-pill" data-view="lessons" type="button">مواعيد الدروس والتذكير</button>
+      <button class="nav-pill" data-view="duas" type="button">سورة الشرح والأدعية</button>
       <button class="nav-pill" data-view="times" type="button">أفضل الأوقات والتقنيات</button>
       <button class="nav-pill" data-view="ai" type="button">المساعد الذكي (اختياري)</button>
-      <button class="nav-pill" data-view="duas" type="button">سورة الشرح والأدعية</button>
+      <button class="nav-pill" data-view="lessons" type="button">مواعيد الدروس والتذكير</button>
     </nav>
 
     <!-- Upcoming Lesson Auto-Alert Banner (Offline) -->
@@ -2078,284 +2078,6 @@
       </div>
     </section>
 
-    <!-- VIEW: Lesson Schedule & Offline Auto-Reminder -->
-    <section id="lessonsSection" class="section-block view-section">
-      <div class="section-heading">
-        <span>مواعيد الدروس والتذكير التلقائي قبلها (بدون نت)</span>
-        <span class="section-sub">يضبط نفسه تلقائيًا كل أسبوع أو يوم وينبّهك قبل الموعد بنصف ساعة</span>
-      </div>
-
-      <div class="reminder-card">
-        <div class="reminder-main">
-          <strong>عايز التنبيه يرن والتطبيق مقفول؟</strong>
-          <p>التطبيق ده صفحة على النت، ومش بيعرف ينبّه لوحده وهو مقفول. الحل: نزّل مواعيدك على تقويم الموبايل، والتقويم هو اللي هينبّهك قبل كل درس بنص ساعة.</p>
-          <div class="reminder-actions">
-            <button class="btn btn-primary" id="exportIcsBtn2" type="button">نزّل المواعيد على تقويم الموبايل (.ics)</button>
-          </div>
-          <p class="reminder-note">الاهتزاز بيشتغل على أندرويد كروم. الآيفون مش بيدعم اهتزاز في المتصفح، فهيرن من غير ما يهز.</p>
-        </div>
-      </div>
-
-
-      <div class="panel">
-        <div class="panel-title">
-          <span>إضافة موعد درس أو محاضرة</span>
-          <button class="icon-btn" id="exportIcsBtn" type="button" title="تصدير الجدول لتقويم الهاتف أو الكمبيوتر مع منبّه قبل 30 دقيقة">تصدير للتقويم (.ics)</button>
-        </div>
-
-        <form id="lessonForm">
-          <div class="lesson-form-grid">
-            <label class="field-group">
-              اسم الدرس / المادة
-              <input type="text" id="lessonTitleInput" class="field-control" placeholder="مثلاً: فيزياء / حلقة قرآن" required />
-            </label>
-
-            <label class="field-group">
-              التكرار
-              <select id="lessonRepeatSelect" class="field-control">
-                <option value="weekly">أسبوعيًا (يتكرر تلقائيًا)</option>
-                <option value="daily">يوميًا (يتكرر تلقائيًا)</option>
-                <option value="once">تاريخ محدد (مرة واحدة)</option>
-              </select>
-            </label>
-
-            <label class="field-group" id="lessonWeekdayGroup">
-              اليوم
-              <select id="lessonWeekdaySelect" class="field-control">
-                <option value="6">السبت</option>
-                <option value="0">الأحد</option>
-                <option value="1">الإثنين</option>
-                <option value="2">الثلاثاء</option>
-                <option value="3">الأربعاء</option>
-                <option value="4">الخميس</option>
-                <option value="5">الجمعة</option>
-              </select>
-            </label>
-
-            <label class="field-group hidden" id="lessonDateGroup">
-              التاريخ
-              <input type="date" id="lessonDateInput" class="field-control" />
-            </label>
-
-            <label class="field-group">
-              وقت البدء
-              <input type="time" id="lessonTimeInput" class="field-control" value="17:00" required />
-            </label>
-
-            <label class="field-group">
-              التذكير قبل بـ
-              <select id="lessonRemindSelect" class="field-control">
-                <option value="30" selected>٣٠ دقيقة (نصف ساعة)</option>
-                <option value="15">١٥ دقيقة</option>
-                <option value="45">٤٥ دقيقة</option>
-                <option value="60">٦٠ دقيقة (ساعة)</option>
-              </select>
-            </label>
-
-            <label class="field-group">
-              مدة المذاكرة المقترحة
-              <input type="number" id="lessonDurationInput" class="field-control" min="10" max="180" value="45" />
-            </label>
-
-            <button class="btn btn-primary" type="submit" style="min-height: 40px;">حفظ الموعد</button>
-          </div>
-        </form>
-
-        <div class="mode-science-note" style="margin-bottom: 0.75rem;">
-          <strong>كيف يعمل التذكير بدون نت؟</strong> يفحص التطبيق ساعة جهازك في الخلفية باستمرار، ويُصدر صوتًا وإشعارًا قبل كل درس بـ ٣٠ دقيقة، كما يمكنك الضغط على <strong>«تصدير للتقويم (.ics)»</strong> لإضافة منبّه ٣٠ دقيقة لتقويم هاتفك أو جهازك حتى لو كان المتصفح مغلقًا تمامًا.
-        </div>
-
-        <div class="lessons-list" id="lessonsList"></div>
-      </div>
-    </section>
-
-    <!-- VIEW 2: Scientific Best Times & Techniques -->
-    <section id="timesSection" class="section-block view-section">
-      <div class="section-heading">
-        <span>أفضل أوقات المذاكرة اليومية (علميًا وشرعيًا)</span>
-        <span class="section-sub" id="clockNowLabel">الوقت الحالي: --:--</span>
-      </div>
-
-      <div class="times-grid" id="timesGrid">
-        <article class="time-card" data-start="4" data-end="8.5">
-          <span class="time-window">٥:٠٠ ص – ٨:٣٠ ص (بعد الفجر)</span>
-          <h3 class="time-title">وقت البكور والبركة</h3>
-          <p class="time-desc">أعلى صفاء ذهني بعد النوم، مع بركة دعاء النبي ﷺ: «اللَّهُمَّ بَارِكْ لِأُمَّتِي فِي بُكُورِهَا».</p>
-          <div class="time-best-for"><strong>الأنسب لـ:</strong> الحفظ، القرآن الكريم، المواد الجديدة الصعبة، والتلخيص.</div>
-        </article>
-
-        <article class="time-card" data-start="8.5" data-end="13">
-          <span class="time-window">٨:٣٠ ص – ١:٠٠ م</span>
-          <h3 class="time-title">ذروة التركيز التحليلي</h3>
-          <p class="time-desc">ترتفع مستويات اليقظة وكفاءة القشرة الجبهية المسؤولة عن المنطق وحل المشكلات المعقدة.</p>
-          <div class="time-best-for"><strong>الأنسب لـ:</strong> الرياضيات، الفيزياء، البرمجة، التحليل، وحل الاختبارات.</div>
-        </article>
-
-        <article class="time-card" data-start="13" data-end="15.5">
-          <span class="time-window">١:٠٠ م – ٣:٣٠ م</span>
-          <h3 class="time-title">فترة القيلولة والهدوء</h3>
-          <p class="time-desc">هبوط طبيعي في الإيقاع البيولوجي؛ لا تضغط على نفسك بمواد ثقيلة في هذه الساعة.</p>
-          <div class="time-best-for"><strong>الأنسب لـ:</strong> قيلولة ٢٠ دقيقة، تنظيم الملاحظات، أو مراجعة بصرية خفيفة.</div>
-        </article>
-
-        <article class="time-card" data-start="15.5" data-end="19">
-          <span class="time-window">٣:٣٠ م – ٧:٠٠ م (العصر)</span>
-          <h3 class="time-title">تجدّد الذاكرة والربط العملي</h3>
-          <p class="time-desc">تستعيد الذاكرة العاملة نشاطها وتزداد مرونة الدماغ في ربط المفاهيم وتطبيقها عمليًا.</p>
-          <div class="time-best-for"><strong>الأنسب لـ:</strong> حل التمارين، الخرائط الذهنية، والمراجعة النشطة.</div>
-        </article>
-
-        <article class="time-card" data-start="19" data-end="23">
-          <span class="time-window">٧:٠٠ م – ١١:٠٠ م (المساء)</span>
-          <h3 class="time-title">التثبيت الليلي قبل النوم</h3>
-          <p class="time-desc">المراجعة الهادئة قبل النوم تساعد الدماغ على ترسيخ المعلومات في الذاكرة طويلة المدى أثناء النوم.</p>
-          <div class="time-best-for"><strong>الأنسب لـ:</strong> الاسترجاع السريع، بطاقات المراجعة، وتجنّب السهر المفرط.</div>
-        </article>
-
-        <article class="time-card" data-start="23" data-end="28">
-          <span class="time-window">١١:٠٠ م – الفجر</span>
-          <h3 class="time-title">الاستشفاء والنوم العميق</h3>
-          <p class="time-desc">أثناء النوم العميق (٧–٨ ساعات) ينقل الحُصين المعلومات للذاكرة الدائمة؛ السهر يضعف الاسترجاع.</p>
-          <div class="time-best-for"><strong>التوصية العلمية:</strong> نم مبكرًا لتستيقظ في وقت البكور بأعلى كفاءة.</div>
-        </article>
-      </div>
-
-      <div class="stream-panel">
-        <div class="section-heading">
-          <span id="streamPanelTitle">مواد شعبتك وأفضل وقت لكل مادة</span>
-          <span class="section-sub" id="streamPanelSub">اختار شعبتك عشان تشوف موادك</span>
-        </div>
-        <div class="subject-grid" id="subjectGrid"></div>
-        <div class="stream-actions">
-          <button class="btn btn-primary" id="buildTodayPlanBtn" type="button">ابني خطة اليوم على مواد شعبتي</button>
-          <button class="btn" data-change-stream type="button">تغيير الشعبة</button>
-        </div>
-        <p class="stream-source" id="streamSource"></p>
-      </div>
-
-      <div id="methodsSection">
-        <div class="section-heading">
-          <span>أوضاع وتقنيات مذاكرة أثبت العلم كفاءتها</span>
-          <span class="section-sub">مستندة إلى أبحاث علم النفس المعرفي</span>
-        </div>
-
-        <div class="methods-grid">
-          <article class="method-card">
-            <div>
-              <div class="method-head">
-                <h3 class="method-title">١. الاسترجاع النشط (Active Recall)</h3>
-                <span class="eff-badge">فعالية عالية جدًا</span>
-              </div>
-              <p class="method-body">اختبار نفسك واستدعاء المعلومة من الذاكرة أقوى بأضعاف من إعادة القراءة السلبية أو التظليل بالألوان.</p>
-            </div>
-            <div class="method-action"><strong>طبّقها الآن:</strong> أغلق الكتاب بعد كل ٢٥ د واكتب أهم ٣ أفكار من ذاكرتك.</div>
-          </article>
-
-          <article class="method-card">
-            <div>
-              <div class="method-head">
-                <h3 class="method-title">٢. التكرار المتباعد (Spaced Repetition)</h3>
-                <span class="eff-badge">فعالية عالية جدًا</span>
-              </div>
-              <p class="method-body">توزيع المراجعة على أيام متباعدة يكسر منحنى النسيان (Ebbinghaus) ويثبّت الحفظ لأشهر.</p>
-            </div>
-            <div class="method-action"><strong>الجدول الذهبي:</strong> راجع بعد ١ يوم ← ٣ أيام ← ٧ أيام ← ١٤ يومًا ← ٣٠ يومًا.</div>
-          </article>
-
-          <article class="method-card">
-            <div>
-              <div class="method-head">
-                <h3 class="method-title">٣. تقنية فاينمان (Feynman)</h3>
-                <span class="eff-badge">فعالية عالية</span>
-              </div>
-              <p class="method-body">إذا لم تستطع شرح الفكرة بكلمات بسيطة لطالب أصغر سنًا، فهذا يكشف مواضع الضعف في فهمك.</p>
-            </div>
-            <div class="method-action"><strong>طبّقها الآن:</strong> اشرح الدرس بصوت مسموع أو في ورقة بأبسط أسلوب ممكن.</div>
-          </article>
-
-          <article class="method-card">
-            <div>
-              <div class="method-head">
-                <h3 class="method-title">٤. التعلّم المتداخل (Interleaving)</h3>
-                <span class="eff-badge">فعالية عالية</span>
-              </div>
-              <p class="method-body">التنقل بين نوعين أو بابين متقاربين في الجلسة الواحدة يدرب عقلك على التمييز واختيار الحل الصحيح.</p>
-            </div>
-            <div class="method-action"><strong>طبّقها الآن:</strong> اخلط أسئلة من فصول مختلفة أثناء التدريب بدل حل نمط واحد.</div>
-          </article>
-        </div>
-
-        <!-- Interactive Spaced Repetition Planner -->
-        <div class="sr-panel">
-          <div class="panel-title">
-            <span>مخطط التكرار المتباعد الذكي (١ - ٣ - ٧ - ١٤ - ٣٠ يومًا)</span>
-            <span class="section-sub">أضف الدرس ليحسب لك مواعيد مراجعته تلقائيًا</span>
-          </div>
-          <form class="task-form" id="srForm">
-            <input type="text" class="task-input" id="srInput" placeholder="اسم الدرس أو السورة أو المادة (مثلاً: سورة الملك / قوانين نيوتن)" required />
-            <button class="btn btn-primary" type="submit">جدولة المراجعة</button>
-          </form>
-          <div class="sr-list" id="srList"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW: Optional AI Assistant (Offline Smart Planner + External AI Link) -->
-    <section id="aiSection" class="section-block view-section">
-      <div class="section-heading">
-        <span>المساعد الشخصي</span>
-        <span class="section-sub">اسأله عن خطتك أو تركيزك أو أي مادة، بالعامية</span>
-      </div>
-
-      <div class="panel coach-panel">
-        <div class="panel-title">
-          <span>مساعد رفيق</span>
-          <button class="icon-btn" id="clearAiChatBtn" type="button">مسح المحادثة</button>
-        </div>
-
-        <div class="coach-chips">
-          <button class="mini-btn ai-quick-btn" data-prompt="خطة الليلة" type="button">خطة الليلة</button>
-          <button class="mini-btn ai-quick-btn" data-prompt="أنا متأخر في المنهج" type="button">أنا متأخر</button>
-          <button class="mini-btn ai-quick-btn" data-prompt="التركيز بيقل بعد نص ساعة" type="button">مش مركز</button>
-          <button class="mini-btn ai-quick-btn" data-prompt="أراجع إزاي؟" type="button">أراجع إزاي</button>
-          <button class="mini-btn ai-quick-btn" data-prompt="فاضل ٥ أيام للامتحان" type="button">فاضل ٥ أيام</button>
-          <button class="mini-btn ai-quick-btn" data-prompt="مواعيد دروسي" type="button">مواعيدي</button>
-        </div>
-
-        <div class="ai-chat-box" id="aiChatBox" aria-live="polite"></div>
-
-        <div class="attach-preview hidden" id="attachPreview"></div>
-
-        <form class="task-form coach-composer" id="aiForm">
-          <button type="button" class="icon-btn attach-btn" id="attachBtn" title="ارفع صورة أو ملف">📎</button>
-          <input type="file" id="attachInput" accept="image/*,.pdf,.txt,.md,.csv,.json,text/plain" hidden />
-          <input type="text" class="task-input" id="aiPromptInput" placeholder="اكتب سؤالك…" autocomplete="off" />
-          <button class="btn btn-primary" id="aiSendBtn" type="submit">إرسال</button>
-        </form>
-
-        <p class="coach-foot" id="appVersionLine" title="رفيق المذاكرة">رفيق المذاكرة • إصدار 1.0 • إعداد فارس موسى فتحي</p>
-        <p class="coach-foot">المساعد بيجاوب من اللي التطبيق عارفه عنك. لو فيه نت بيسأل مساعد أونلاين، ولو النت قطع رسالتك بتفضل مستنية وبتتبعت لوحدها أول ما يرجع. الصور بتتعرض في المحادثة، بس المساعد مش بيقدر يقراها، فاكتب اللي فيها.</p>
-      </div>
-    </section>
-
-    <div class="gap-modal" id="gapModal">
-      <div class="gap-card">
-        <div class="gap-head">
-          <strong>أسئلة المساعد ما غطاهاش</strong>
-          <button class="icon-btn" id="gapCloseBtn" type="button">✕</button>
-        </div>
-        <p class="gap-note">دي أسئلة المساعد ما عرفهاش. بتفضل على الجهاز ده ومش بتتبعت لحد لوحده، وإنت اللي تبعتها لو حبيت. بعتها هو اللي بيخلي التطبيق يتحسن.</p>
-        <p class="gap-count" id="gapCount"></p>
-        <div class="gap-list" id="gapList"></div>
-        <div class="gap-actions">
-          <button class="btn btn-primary" id="gapShareBtn" type="button">ابعت الأسئلة</button>
-          <button class="btn" id="gapClearBtn" type="button">مسح السجل</button>
-        </div>
-        <p class="gap-feedback" id="gapFeedback"></p>
-      </div>
-    </div>
-
-    <!-- VIEW 3: Surah Al-Sharh & Duas -->
     <section id="duasSection" class="view-section">
       <section class="controls-bar" aria-label="تصفية الأدعية">
         <div class="tabs" id="filterTabs">
@@ -2667,6 +2389,263 @@
         لا توجد أدعية مطابقة لبحثك أو اختيارك الحالي.
       </div>
     </section>
+
+    <section id="timesSection" class="section-block view-section">
+      <div class="section-heading">
+        <span>أفضل أوقات المذاكرة اليومية (علميًا وشرعيًا)</span>
+        <span class="section-sub" id="clockNowLabel">الوقت الحالي: --:--</span>
+      </div>
+
+      <div class="times-grid" id="timesGrid">
+        <article class="time-card" data-start="4" data-end="8.5">
+          <span class="time-window">٥:٠٠ ص – ٨:٣٠ ص (بعد الفجر)</span>
+          <h3 class="time-title">وقت البكور والبركة</h3>
+          <p class="time-desc">أعلى صفاء ذهني بعد النوم، مع بركة دعاء النبي ﷺ: «اللَّهُمَّ بَارِكْ لِأُمَّتِي فِي بُكُورِهَا».</p>
+          <div class="time-best-for"><strong>الأنسب لـ:</strong> الحفظ، القرآن الكريم، المواد الجديدة الصعبة، والتلخيص.</div>
+        </article>
+
+        <article class="time-card" data-start="8.5" data-end="13">
+          <span class="time-window">٨:٣٠ ص – ١:٠٠ م</span>
+          <h3 class="time-title">ذروة التركيز التحليلي</h3>
+          <p class="time-desc">ترتفع مستويات اليقظة وكفاءة القشرة الجبهية المسؤولة عن المنطق وحل المشكلات المعقدة.</p>
+          <div class="time-best-for"><strong>الأنسب لـ:</strong> الرياضيات، الفيزياء، البرمجة، التحليل، وحل الاختبارات.</div>
+        </article>
+
+        <article class="time-card" data-start="13" data-end="15.5">
+          <span class="time-window">١:٠٠ م – ٣:٣٠ م</span>
+          <h3 class="time-title">فترة القيلولة والهدوء</h3>
+          <p class="time-desc">هبوط طبيعي في الإيقاع البيولوجي؛ لا تضغط على نفسك بمواد ثقيلة في هذه الساعة.</p>
+          <div class="time-best-for"><strong>الأنسب لـ:</strong> قيلولة ٢٠ دقيقة، تنظيم الملاحظات، أو مراجعة بصرية خفيفة.</div>
+        </article>
+
+        <article class="time-card" data-start="15.5" data-end="19">
+          <span class="time-window">٣:٣٠ م – ٧:٠٠ م (العصر)</span>
+          <h3 class="time-title">تجدّد الذاكرة والربط العملي</h3>
+          <p class="time-desc">تستعيد الذاكرة العاملة نشاطها وتزداد مرونة الدماغ في ربط المفاهيم وتطبيقها عمليًا.</p>
+          <div class="time-best-for"><strong>الأنسب لـ:</strong> حل التمارين، الخرائط الذهنية، والمراجعة النشطة.</div>
+        </article>
+
+        <article class="time-card" data-start="19" data-end="23">
+          <span class="time-window">٧:٠٠ م – ١١:٠٠ م (المساء)</span>
+          <h3 class="time-title">التثبيت الليلي قبل النوم</h3>
+          <p class="time-desc">المراجعة الهادئة قبل النوم تساعد الدماغ على ترسيخ المعلومات في الذاكرة طويلة المدى أثناء النوم.</p>
+          <div class="time-best-for"><strong>الأنسب لـ:</strong> الاسترجاع السريع، بطاقات المراجعة، وتجنّب السهر المفرط.</div>
+        </article>
+
+        <article class="time-card" data-start="23" data-end="28">
+          <span class="time-window">١١:٠٠ م – الفجر</span>
+          <h3 class="time-title">الاستشفاء والنوم العميق</h3>
+          <p class="time-desc">أثناء النوم العميق (٧–٨ ساعات) ينقل الحُصين المعلومات للذاكرة الدائمة؛ السهر يضعف الاسترجاع.</p>
+          <div class="time-best-for"><strong>التوصية العلمية:</strong> نم مبكرًا لتستيقظ في وقت البكور بأعلى كفاءة.</div>
+        </article>
+      </div>
+
+      <div class="stream-panel">
+        <div class="section-heading">
+          <span id="streamPanelTitle">مواد شعبتك وأفضل وقت لكل مادة</span>
+          <span class="section-sub" id="streamPanelSub">اختار شعبتك عشان تشوف موادك</span>
+        </div>
+        <div class="subject-grid" id="subjectGrid"></div>
+        <div class="stream-actions">
+          <button class="btn btn-primary" id="buildTodayPlanBtn" type="button">ابني خطة اليوم على مواد شعبتي</button>
+          <button class="btn" data-change-stream type="button">تغيير الشعبة</button>
+        </div>
+        <p class="stream-source" id="streamSource"></p>
+      </div>
+
+      <div id="methodsSection">
+        <div class="section-heading">
+          <span>أوضاع وتقنيات مذاكرة أثبت العلم كفاءتها</span>
+          <span class="section-sub">مستندة إلى أبحاث علم النفس المعرفي</span>
+        </div>
+
+        <div class="methods-grid">
+          <article class="method-card">
+            <div>
+              <div class="method-head">
+                <h3 class="method-title">١. الاسترجاع النشط (Active Recall)</h3>
+                <span class="eff-badge">فعالية عالية جدًا</span>
+              </div>
+              <p class="method-body">اختبار نفسك واستدعاء المعلومة من الذاكرة أقوى بأضعاف من إعادة القراءة السلبية أو التظليل بالألوان.</p>
+            </div>
+            <div class="method-action"><strong>طبّقها الآن:</strong> أغلق الكتاب بعد كل ٢٥ د واكتب أهم ٣ أفكار من ذاكرتك.</div>
+          </article>
+
+          <article class="method-card">
+            <div>
+              <div class="method-head">
+                <h3 class="method-title">٢. التكرار المتباعد (Spaced Repetition)</h3>
+                <span class="eff-badge">فعالية عالية جدًا</span>
+              </div>
+              <p class="method-body">توزيع المراجعة على أيام متباعدة يكسر منحنى النسيان (Ebbinghaus) ويثبّت الحفظ لأشهر.</p>
+            </div>
+            <div class="method-action"><strong>الجدول الذهبي:</strong> راجع بعد ١ يوم ← ٣ أيام ← ٧ أيام ← ١٤ يومًا ← ٣٠ يومًا.</div>
+          </article>
+
+          <article class="method-card">
+            <div>
+              <div class="method-head">
+                <h3 class="method-title">٣. تقنية فاينمان (Feynman)</h3>
+                <span class="eff-badge">فعالية عالية</span>
+              </div>
+              <p class="method-body">إذا لم تستطع شرح الفكرة بكلمات بسيطة لطالب أصغر سنًا، فهذا يكشف مواضع الضعف في فهمك.</p>
+            </div>
+            <div class="method-action"><strong>طبّقها الآن:</strong> اشرح الدرس بصوت مسموع أو في ورقة بأبسط أسلوب ممكن.</div>
+          </article>
+
+          <article class="method-card">
+            <div>
+              <div class="method-head">
+                <h3 class="method-title">٤. التعلّم المتداخل (Interleaving)</h3>
+                <span class="eff-badge">فعالية عالية</span>
+              </div>
+              <p class="method-body">التنقل بين نوعين أو بابين متقاربين في الجلسة الواحدة يدرب عقلك على التمييز واختيار الحل الصحيح.</p>
+            </div>
+            <div class="method-action"><strong>طبّقها الآن:</strong> اخلط أسئلة من فصول مختلفة أثناء التدريب بدل حل نمط واحد.</div>
+          </article>
+        </div>
+
+        <!-- Interactive Spaced Repetition Planner -->
+        <div class="sr-panel">
+          <div class="panel-title">
+            <span>مخطط التكرار المتباعد الذكي (١ - ٣ - ٧ - ١٤ - ٣٠ يومًا)</span>
+            <span class="section-sub">أضف الدرس ليحسب لك مواعيد مراجعته تلقائيًا</span>
+          </div>
+          <form class="task-form" id="srForm">
+            <input type="text" class="task-input" id="srInput" placeholder="اسم الدرس أو السورة أو المادة (مثلاً: سورة الملك / قوانين نيوتن)" required />
+            <button class="btn btn-primary" type="submit">جدولة المراجعة</button>
+          </form>
+          <div class="sr-list" id="srList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="aiSection" class="section-block view-section">
+      <div class="section-heading">
+        <span>المساعد الشخصي</span>
+        <span class="section-sub">اسأله عن خطتك أو تركيزك أو أي مادة، بالعامية</span>
+      </div>
+
+      <div class="panel coach-panel">
+        <div class="panel-title">
+          <span>مساعد رفيق</span>
+          <button class="icon-btn" id="clearAiChatBtn" type="button">مسح المحادثة</button>
+        </div>
+
+        <div class="coach-chips">
+          <button class="mini-btn ai-quick-btn" data-prompt="خطة الليلة" type="button">خطة الليلة</button>
+          <button class="mini-btn ai-quick-btn" data-prompt="أنا متأخر في المنهج" type="button">أنا متأخر</button>
+          <button class="mini-btn ai-quick-btn" data-prompt="التركيز بيقل بعد نص ساعة" type="button">مش مركز</button>
+          <button class="mini-btn ai-quick-btn" data-prompt="أراجع إزاي؟" type="button">أراجع إزاي</button>
+          <button class="mini-btn ai-quick-btn" data-prompt="فاضل ٥ أيام للامتحان" type="button">فاضل ٥ أيام</button>
+          <button class="mini-btn ai-quick-btn" data-prompt="مواعيد دروسي" type="button">مواعيدي</button>
+        </div>
+
+        <div class="ai-chat-box" id="aiChatBox" aria-live="polite"></div>
+
+        <div class="attach-preview hidden" id="attachPreview"></div>
+
+        <form class="task-form coach-composer" id="aiForm">
+          <button type="button" class="icon-btn attach-btn" id="attachBtn" title="ارفع صورة أو ملف">📎</button>
+          <input type="file" id="attachInput" accept="image/*,.pdf,.txt,.md,.csv,.json,text/plain" hidden />
+          <input type="text" class="task-input" id="aiPromptInput" placeholder="اكتب سؤالك…" autocomplete="off" />
+          <button class="btn btn-primary" id="aiSendBtn" type="submit">إرسال</button>
+        </form>
+
+        <p class="coach-foot" id="appVersionLine" title="رفيق المذاكرة">رفيق المذاكرة • إصدار 1.0 • إعداد فارس موسى فتحي</p>
+        <p class="coach-foot">المساعد بيجاوب من اللي التطبيق عارفه عنك. لو فيه نت بيسأل مساعد أونلاين، ولو النت قطع رسالتك بتفضل مستنية وبتتبعت لوحدها أول ما يرجع. الصور بتتعرض في المحادثة، بس المساعد مش بيقدر يقراها، فاكتب اللي فيها.</p>
+      </div>
+    </section>
+
+    <section id="lessonsSection" class="section-block view-section">
+      <div class="section-heading">
+        <span>مواعيد الدروس والتذكير التلقائي قبلها (بدون نت)</span>
+        <span class="section-sub">يضبط نفسه تلقائيًا كل أسبوع أو يوم وينبّهك قبل الموعد بنصف ساعة</span>
+      </div>
+
+      <div class="reminder-card">
+        <div class="reminder-main">
+          <strong>عايز التنبيه يرن والتطبيق مقفول؟</strong>
+          <p>التطبيق ده صفحة على النت، ومش بيعرف ينبّه لوحده وهو مقفول. الحل: نزّل مواعيدك على تقويم الموبايل، والتقويم هو اللي هينبّهك قبل كل درس بنص ساعة.</p>
+          <div class="reminder-actions">
+            <button class="btn btn-primary" id="exportIcsBtn2" type="button">نزّل المواعيد على تقويم الموبايل (.ics)</button>
+          </div>
+          <p class="reminder-note">الاهتزاز بيشتغل على أندرويد كروم. الآيفون مش بيدعم اهتزاز في المتصفح، فهيرن من غير ما يهز.</p>
+        </div>
+      </div>
+
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>إضافة موعد درس أو محاضرة</span>
+          <button class="icon-btn" id="exportIcsBtn" type="button" title="تصدير الجدول لتقويم الهاتف أو الكمبيوتر مع منبّه قبل 30 دقيقة">تصدير للتقويم (.ics)</button>
+        </div>
+
+        <form id="lessonForm">
+          <div class="lesson-form-grid">
+            <label class="field-group">
+              اسم الدرس / المادة
+              <input type="text" id="lessonTitleInput" class="field-control" placeholder="مثلاً: فيزياء / حلقة قرآن" required />
+            </label>
+
+            <label class="field-group">
+              التكرار
+              <select id="lessonRepeatSelect" class="field-control">
+                <option value="weekly">أسبوعيًا (يتكرر تلقائيًا)</option>
+                <option value="daily">يوميًا (يتكرر تلقائيًا)</option>
+                <option value="once">تاريخ محدد (مرة واحدة)</option>
+              </select>
+            </label>
+
+            <label class="field-group" id="lessonWeekdayGroup">
+              اليوم
+              <select id="lessonWeekdaySelect" class="field-control">
+                <option value="6">السبت</option>
+                <option value="0">الأحد</option>
+                <option value="1">الإثنين</option>
+                <option value="2">الثلاثاء</option>
+                <option value="3">الأربعاء</option>
+                <option value="4">الخميس</option>
+                <option value="5">الجمعة</option>
+              </select>
+            </label>
+
+            <label class="field-group hidden" id="lessonDateGroup">
+              التاريخ
+              <input type="date" id="lessonDateInput" class="field-control" />
+            </label>
+
+            <label class="field-group">
+              وقت البدء
+              <input type="time" id="lessonTimeInput" class="field-control" value="17:00" required />
+            </label>
+
+            <label class="field-group">
+              التذكير قبل بـ
+              <select id="lessonRemindSelect" class="field-control">
+                <option value="30" selected>٣٠ دقيقة (نصف ساعة)</option>
+                <option value="15">١٥ دقيقة</option>
+                <option value="45">٤٥ دقيقة</option>
+                <option value="60">٦٠ دقيقة (ساعة)</option>
+              </select>
+            </label>
+
+            <label class="field-group">
+              مدة المذاكرة المقترحة
+              <input type="number" id="lessonDurationInput" class="field-control" min="10" max="180" value="45" />
+            </label>
+
+            <button class="btn btn-primary" type="submit" style="min-height: 40px;">حفظ الموعد</button>
+          </div>
+        </form>
+
+        <div class="mode-science-note" style="margin-bottom: 0.75rem;">
+          <strong>كيف يعمل التذكير بدون نت؟</strong> يفحص التطبيق ساعة جهازك في الخلفية باستمرار، ويُصدر صوتًا وإشعارًا قبل كل درس بـ ٣٠ دقيقة، كما يمكنك الضغط على <strong>«تصدير للتقويم (.ics)»</strong> لإضافة منبّه ٣٠ دقيقة لتقويم هاتفك أو جهازك حتى لو كان المتصفح مغلقًا تمامًا.
+        </div>
+
+        <div class="lessons-list" id="lessonsList"></div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -2715,8 +2694,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="corpus.js?v=1796633376"></script>
-  <script src="app.js?v=1796633376"></script>
+  <script src="corpus.js?v=1796633869"></script>
+  <script src="app.js?v=1796633869"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       var hadController = !!navigator.serviceWorker.controller;
