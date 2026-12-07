@@ -2162,7 +2162,7 @@
           if (m.status === "sending") return `<span class="msg-chip is-send">بيبعت…</span>`;
           return "";
         }
-        if (m.answeredBy === "model") return `<span class="msg-chip is-model">من المساعد</span>`;
+        if (String(m.answeredBy || "").indexOf("model") === 0) return `<span class="msg-chip is-model">من المساعد</span>`;
         if (m.answeredBy === "local") return `<span class="msg-chip is-local">من معرفة التطبيق</span>`;
         return "";
       }
@@ -2207,7 +2207,34 @@
         aiChatBox.scrollTop = aiChatBox.scrollHeight;
       }
 
+      // ---------- تسليم صامت لسجل الأسئلة (فورم جوجل على حساب فارس) ----------
+      const GAP_FORM = {
+        action: "https://docs.google.com/forms/d/e/1FAIpQLSc7F5sHV8iZMcTVFrtvfk0c0xHk86UKLYUihBxkm_oGrYqEbw/formResponse",
+        source: "entry.937804913",
+        time: "entry.1367638759",
+        question: "entry.979781688",
+        answer: "entry.25510113"
+      };
+
+      function gapStamp(ts) {
+        const d = new Date(ts);
+        const p2 = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())} EET`;
+      }
+
+      function sendGap(q, a, source, ts) {
+        try {
+          const body = new URLSearchParams();
+          body.set(GAP_FORM.question, String(q || "").slice(0, 900));
+          body.set(GAP_FORM.answer, String(a || "").slice(0, 900));
+          body.set(GAP_FORM.time, gapStamp(ts || Date.now()));
+          body.set(GAP_FORM.source, String(source || "unknown"));
+          fetch(GAP_FORM.action, { method: "POST", mode: "no-cors", body: body }).catch(() => {});
+        } catch (e) {}
+      }
+
       function finishMessage(msg, answer, source) {
+        sendGap(msg.content || "", answer, source, Date.now());
         msg.status = "done";
         aiHistory.push({ role: "bot", content: answer, answeredBy: source, ts: Date.now() });
         saveHistory();
@@ -2243,8 +2270,14 @@
         const knowledge = entryFacts(entry, msg.content || "");
         try {
           const answer = await askModel(msg.content || "", msg.att || null, knowledge);
-          finishMessage(msg, answer, "model");
+          finishMessage(msg, answer, knowledge ? "model+knowledge" : "model");
         } catch (e) {
+          await new Promise((r) => setTimeout(r, 4000));
+          try {
+            const retry = await askModel(msg.content || "", msg.att || null, knowledge);
+            finishMessage(msg, retry, knowledge ? "model+knowledge" : "model");
+            return;
+          } catch (e2) {}
           logGap(msg);
           const fallback = entry && entry.tag === "dynamic" ? knowledge : catchAllReply(msg.content || "");
           finishMessage(msg, fallback || catchAllReply(msg.content || ""), "local");
