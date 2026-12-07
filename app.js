@@ -2075,7 +2075,7 @@
         if (!entry) return catchAllReply(q);
         const body = typeof entry.answer === "function" ? entry.answer(ctx, q) : entry.answer;
         const tag = entry.tag || "misc";
-        const opener = pickFresh(null, "open_" + entry.id, OPENERS[tag] || OPENERS.misc);
+        const opener = entry.noOpener ? "" : pickFresh(null, "open_" + entry.id, OPENERS[tag] || OPENERS.misc);
         const tail = personalTail(tag);
         const closer = Math.random() < 0.35 ? pickFresh(null, "close_" + entry.id, CLOSERS) : "";
         let out = opener ? opener + "\n" + body : body;
@@ -2099,6 +2099,8 @@
           "أنت مساعد مذاكرة مصري لطالب في الصف الثالث الثانوي (٣ث).",
           "اتكلم بالعامية المصرية، بإجابة قصيرة (٥ سطور كتير)، وخطوات محددة يقدر يعملها النهاردة.",
           "ممنوع الكلام التحفيزي العام والمقدمات الطويلة. لو السؤال مش واضح، اسأل سؤال واحد محدد.",
+          "اكتب نص عادي من غير ماركداون: مفيش نجوم ولا شرطات مائلة ولا عناوين.",
+          "لو السؤال بعيد عن المذاكرة أو عن التطبيق: رد في سطر واحد مفيد، وبعدها رجّع الكلام للمذاكرة في سطر تاني.",
           `الشعبة: ${cfg ? cfg.name : "غير محددة"}. المواد: ${subs}.`,
           `دقايق المذاكرة النهاردة: ${stats.minutes || 0} من ${stats.goalMinutes || 120}.`,
           `المهام المفتوحة: ${open}. المواعيد: ${lessonsTxt}.`
