@@ -2131,7 +2131,7 @@
       }
 
       // ---------- المساعد الأونلاين (بدون مفتاح) ----------
-      const MODEL_URL = "https://text.pollinations.ai/openai";
+      const MODEL_URL = "https://study-gateway.fars77pro.workers.dev/v1/chat/completions";
       let modelFails = 0;
       let modelPausedUntil = 0;
 
@@ -2164,7 +2164,7 @@
             ? text + "\n\n[نص اتقرأ آليًا (OCR) من صورة أرفقها الطالب. الكلمات غالبًا صح لكن الأرقام ممكن تكون غلط — استخدمه كأساس للرد، ولو فيه مواعيد أو أرقام مهمة قول له يتأكد منها.]\n" + read.slice(0, 4000)
             : text + "\n\n[الطالب أرفق صورة ومقدرناش نقرا اللي فيها. قول له كده واطلب منه يكتب اللي فيها.]";
         }
-        const body = JSON.stringify({ model: "openai-fast", messages: [{ role: "system", content: modelSystemPrompt(knowledge || "") }, { role: "user", content: user }] });
+        const body = JSON.stringify({ model: "groq/openai/gpt-oss-120b", messages: [{ role: "system", content: modelSystemPrompt(knowledge || "") }, { role: "user", content: user }] });
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 20000);
         try {
