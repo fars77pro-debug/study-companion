@@ -1815,6 +1815,28 @@
   max-height: 140px;
   overflow: auto;
 }
+  
+    .jump-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-inline-start: 8px;
+      margin-top: 4px;
+      padding: 7px 13px;
+      min-height: 36px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(23, 74, 59, 0.25);
+    }
+    .jump-btn:hover { background: #0f3a2e; }
+    .jump-btn:active { transform: translateY(1px); }
+    .jump-ico { font-size: 15px; }
   </style>
 </head>
 <body>
@@ -2035,13 +2057,17 @@
               <li>
                 <label>
                   <input type="checkbox" data-check="sharh" />
-                  <span><strong>اقرأ سورة الشرح كاملة:</strong> لبعث السكينة وطمأنينة القلب وتقليل التوتر.</span>
+                  <span><strong>اقرأ سورة الشرح كاملة:</strong> لبعث السكينة وطمأنينة القلب وتقليل التوتر.
+                    <button class="jump-btn" type="button" data-jump="surah-sharh"><span class="jump-ico">📖</span> افتح السورة</button>
+                  </span>
                 </label>
               </li>
               <li>
                 <label>
                   <input type="checkbox" data-check="dua" />
-                  <span><strong>ادعُ قبل البدء:</strong> واختر من الأدعية المأثورة والعامة أدناه.</span>
+                  <span><strong>ادعُ قبل البدء:</strong> واختر من الأدعية المأثورة والعامة أدناه.
+                    <button class="jump-btn" type="button" data-jump="duasSection"><span class="jump-ico">🤲</span> افتح الأدعية</button>
+                  </span>
                 </label>
               </li>
             </ul>
@@ -2349,21 +2375,21 @@
             <h2 style="font-size: 1.22rem; font-weight: 800; color: var(--primary); margin-top: 0.3rem;">سورة الشرح (الانشراح)</h2>
           </div>
           <div class="card-actions">
-            <button class="icon-btn copy-btn" type="button" data-copy="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ &#10;أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ (١) وَوَضَعْنَا عَنكَ وِزْرَكَ (٢) الَّذِي أَنقَضَ ظَهْرَكَ (٣) وَرَفَعْنَا لَكَ ذِكْرَكَ (٤) فَإِنَّ مَعَ الْعُسْرِ يُسْرًا (٥) إِنَّ مَعَ الْعُسْرِ يُسْرًا (٦) فَإِذَا فَرَغْتَ فَانصَبْ (٧) وَإِلَىٰ رَبِّكَ فَارْغَب (٨)">نسخ السورة</button>
+            <button class="icon-btn copy-btn" type="button" data-copy="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ (١) وَوَضَعْنَا عَنكَ وِزْرَكَ (٢) ٱلَّذِىٓ أَنقَضَ ظَهْرَكَ (٣) وَرَفَعْنَا لَكَ ذِكْرَكَ (٤) فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا (٥) إِنَّ مَعَ ٱلْعُسْرِ يُسْرًۭا (٦) فَإِذَا فَرَغْتَ فَٱنصَبْ (٧) وَإِلَىٰ رَبِّكَ فَٱرْغَب (٨)">نسخ السورة</button>
             <button class="icon-btn fav-btn" type="button" data-fav="surah-sharh">☆ مفضلة</button>
           </div>
         </div>
 
-        <div class="surah-basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+                <div class="surah-basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
         <div class="surah-verses dua-content">
           أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ <span class="ayah-num">﴿١﴾</span>
           وَوَضَعْنَا عَنكَ وِزْرَكَ <span class="ayah-num">﴿٢﴾</span>
-          الَّذِي أَنقَضَ ظَهْرَكَ <span class="ayah-num">﴿٣﴾</span>
+          ٱلَّذِىٓ أَنقَضَ ظَهْرَكَ <span class="ayah-num">﴿٣﴾</span>
           وَرَفَعْنَا لَكَ ذِكْرَكَ <span class="ayah-num">﴿٤﴾</span>
-          فَإِنَّ مَعَ الْعُسْرِ يُسْرًا <span class="ayah-num">﴿٥﴾</span>
-          إِنَّ مَعَ الْعُسْرِ يُسْرًا <span class="ayah-num">﴿٦﴾</span>
-          فَإِذَا فَرَغْتَ فَانصَبْ <span class="ayah-num">﴿٧﴾</span>
-          وَإِلَىٰ رَبِّكَ فَارْغَب <span class="ayah-num">﴿٨﴾</span>
+          فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا <span class="ayah-num">﴿٥﴾</span>
+          إِنَّ مَعَ ٱلْعُسْرِ يُسْرًۭا <span class="ayah-num">﴿٦﴾</span>
+          فَإِذَا فَرَغْتَ فَٱنصَبْ <span class="ayah-num">﴿٧﴾</span>
+          وَإِلَىٰ رَبِّكَ فَٱرْغَب <span class="ayah-num">﴿٨﴾</span>
         </div>
         <div class="surah-benefit">
           تساعد قراءة سورة الشرح كاملةً قبل البدء على طمأنينة القلب، وانشراح الصدر، وتقليل التوتر، واستحضار معيّة اليسر مع كل عسر.
@@ -2687,8 +2713,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="corpus.js?v=1796632808"></script>
-  <script src="app.js?v=1796632808"></script>
+  <script src="corpus.js?v=1796632969"></script>
+  <script src="app.js?v=1796632969"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       var hadController = !!navigator.serviceWorker.controller;
