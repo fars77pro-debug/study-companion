@@ -1801,6 +1801,20 @@
     .gap-count { font-size: 0.76rem; color: #d4af6a; font-weight: 700; }
     .gap-feedback { font-size: 0.74rem; color: var(--text-muted); min-height: 1em; }
     .gap-actions .hidden { display: none; }
+
+.ai-msg-ocr {
+  margin-top: 6px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(23, 74, 59, 0.07);
+  border: 1px dashed rgba(23, 74, 59, 0.35);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #174a3b;
+  white-space: pre-wrap;
+  max-height: 140px;
+  overflow: auto;
+}
   </style>
 </head>
 <body>
@@ -2673,8 +2687,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="corpus.js?v=1796631472"></script>
-  <script src="app.js?v=1796631472"></script>
+  <script src="corpus.js?v=1796632808"></script>
+  <script src="app.js?v=1796632808"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       var hadController = !!navigator.serviceWorker.controller;
