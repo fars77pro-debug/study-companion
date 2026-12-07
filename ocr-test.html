@@ -1,0 +1,41 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>OCR test</title></head>
+<body style="font-family:system-ui;padding:20px">
+<h3>OCR test</h3>
+<canvas id="cv" width="980" height="560" style="border:1px solid #ccc;max-width:100%"></canvas>
+<pre id="out" style="white-space:pre-wrap;background:#f6f6f6;padding:10px;margin-top:14px">…</pre>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+ctx.fillStyle = '#111'; ctx.textAlign = 'right'; ctx.direction = 'rtl';
+ctx.font = 'bold 34px "Segoe UI", Tahoma, Arial';
+ctx.fillText('جدول امتحانات نصف العام — الصف الثالث الثانوي', 940, 60);
+ctx.font = '30px "Segoe UI", Tahoma, Arial';
+const rows = [
+  'الأحد ١٢ يناير: اللغة العربية — ٣ ساعات',
+  'الثلاثاء ١٤ يناير: التاريخ — ساعتان',
+  'الخميس ١٦ يناير: الجغرافيا — ساعتان',
+  'الأحد ١٩ يناير: اللغة الإنجليزية — ٣ ساعات',
+  'الثلاثاء ٢١ يناير: الفلسفة والمنطق — ساعتان'
+];
+rows.forEach((r,i)=>ctx.fillText(r, 940, 140 + i*70));
+const out = document.getElementById('out');
+out.textContent = 'drawing done; loading engine…';
+const s = document.createElement('script');
+s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+s.onload = async () => {
+  out.textContent = 'engine loaded; ocr running…';
+  try {
+    const w = await Tesseract.createWorker('ara', 1, {});
+    const t0 = Date.now();
+    const res = await w.recognize(cv.toDataURL('image/png'));
+    await w.terminate();
+    const txt = (res.data.text || '').trim();
+    window.__ocrText = txt;
+    window.__ocrMs = Date.now() - t0;
+    out.textContent = 'MS=' + window.__ocrMs + '\n---\n' + txt;
+  } catch (e) { out.textContent = 'ERR ' + e.message; window.__ocrErr = String(e && e.message); }
+};
+s.onerror = () => { out.textContent = 'ERR script load'; };
+document.head.appendChild(s);
+</script></body></html>
