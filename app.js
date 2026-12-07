@@ -1973,8 +1973,53 @@
         return bestScore >= 6 ? best : null;
       }
 
+      // ---------- قراءة الصور (OCR) — تحميل متأخر، مجاني، كله على الجهاز ----------
+      let tesseractLoading = null;
+      let pendingOcr = null; // { att, promise }
+
+      function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error("script"));
+          document.head.appendChild(s);
+        });
+      }
+
+      function ensureTesseract() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        if (!tesseractLoading) {
+          tesseractLoading = loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js").then(() => window.Tesseract);
+        }
+        return tesseractLoading;
+      }
+
+      async function ocrImage(dataUrl) {
+        const T = await ensureTesseract();
+        if (!T) return "";
+        const worker = await T.createWorker("ara", 1, {});
+        try {
+          const res = await worker.recognize(dataUrl);
+          const text = res && res.data && res.data.text ? String(res.data.text) : "";
+          return text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+        } finally {
+          try { await worker.terminate(); } catch (e) {}
+        }
+      }
+
+      function looksReadable(t) {
+        const s = String(t || "").trim();
+        if (s.length < 12) return false;
+        const ar = (s.match(/[\u0600-\u06FF]/g) || []).length;
+        const letters = (s.match(/[A-Za-z\u0600-\u06FF]/g) || []).length;
+        if (letters < 8) return false;
+        return ar >= 6 || letters >= 25;
+      }
+
       function imageNote(att) {
-        return `وصلتني صورة «${att.name}» وعرضتها في المحادثة. بس المساعد مش بيقدر يقرا الصور دلوقتي، ومش هدّعي إني شفتها.\nاكتب اللي فيها في سطر (زي: «مسألة فيزياء في قانون أوم» أو «سؤال نحو») وأنا أجاوبك على طول.`;
+        return `وصلتني صورة «${att.name}» وعرضتها في المحادثة، بس النص اللي فيها مش طالع واضح بالنسبة لي ومش هخمّن.\nاكتب اللي فيها في سطر (أو صورت تاني وإيدك ثابتة والورقة مفرودة) وأنا أساعدك على طول.`;
       }
 
       function fileNote(att) {
@@ -2113,7 +2158,12 @@
         if (modelFails >= 3 && Date.now() < modelPausedUntil) throw new Error("paused");
         let user = text;
         if (att && att.kind === "text" && att.text) user = text + "\n\n[محتوى ملف " + att.name + "]\n" + att.text.slice(0, 6000);
-        if (att && att.kind === "image") user = text + "\n\n[الطالب أرفق صورة، وإنت مش بتشوف الصور. قول له كده واطلب منه يكتب اللي فيها.]";
+        if (att && att.kind === "image") {
+          const read = String(att.ocrText || "").trim();
+          user = read
+            ? text + "\n\n[نص اتقرأ آليًا (OCR) من صورة أرفقها الطالب. الكلمات غالبًا صح لكن الأرقام ممكن تكون غلط — استخدمه كأساس للرد، ولو فيه مواعيد أو أرقام مهمة قول له يتأكد منها.]\n" + read.slice(0, 4000)
+            : text + "\n\n[الطالب أرفق صورة ومقدرناش نقرا اللي فيها. قول له كده واطلب منه يكتب اللي فيها.]";
+        }
         const body = JSON.stringify({ model: "openai-fast", messages: [{ role: "system", content: modelSystemPrompt(knowledge || "") }, { role: "user", content: user }] });
         for (let attempt = 0; attempt < 2; attempt++) {
           const ctrl = new AbortController();
@@ -2196,6 +2246,12 @@
           body.className = "ai-msg-body";
           body.textContent = m.content || "";
           div.appendChild(body);
+          if (m.att && m.att.ocrText) {
+            const ocr = document.createElement("div");
+            ocr.className = "ai-msg-ocr";
+            ocr.textContent = "اللي قريته من الصورة (راجع الأرقام، ساعات بتتقرا غلط): " + String(m.att.ocrText).slice(0, 700);
+            div.appendChild(ocr);
+          }
           const chip = stateChip(m);
           if (chip) {
             const c = document.createElement("div");
@@ -2269,6 +2325,13 @@
         const entry = coachMatch(msg.content || "");
         const knowledge = entryFacts(entry, msg.content || "");
         try {
+          if (msg.att && msg.att.kind === "image") {
+            if (pendingOcr && pendingOcr.att === msg.att) { try { await pendingOcr.promise; } catch (e) {} }
+            if (!looksReadable(msg.att.ocrText)) {
+              finishMessage(msg, imageNote(msg.att), "local");
+              return;
+            }
+          }
           const answer = await askModel(msg.content || "", msg.att || null, knowledge);
           finishMessage(msg, answer, knowledge ? "model+knowledge" : "model");
         } catch (e) {
@@ -2334,7 +2397,13 @@
         }
         attachPreview.classList.remove("hidden");
         const name = document.createElement("span");
-        name.textContent = pendingAtt.kind === "image" ? "🖼️ " + pendingAtt.name : "📎 " + pendingAtt.name;
+        const ocrTag = pendingAtt.kind === "image"
+          ? (pendingAtt.ocrState === "reading" ? " — بقرا اللي فيها…"
+            : pendingAtt.ocrState === "done" ? " — قريت اللي فيها"
+            : pendingAtt.ocrState === "empty" || pendingAtt.ocrState === "failed" ? " — مش قادر أقراها"
+            : "")
+          : "";
+        name.textContent = (pendingAtt.kind === "image" ? "🖼️ " + pendingAtt.name : "📎 " + pendingAtt.name) + ocrTag;
         const x = document.createElement("button");
         x.type = "button";
         x.className = "attach-x";
@@ -2393,7 +2462,7 @@
         if (isImage) {
           const raw = await readFileAsDataUrl(file);
           const small = await shrinkImage(raw);
-          return { kind: "image", name: file.name, mime: file.type || "image/jpeg", dataUrl: small };
+          return { kind: "image", name: file.name, mime: file.type || "image/jpeg", dataUrl: small, rawUrl: raw, ocrState: "idle" };
         }
         if (isText) {
           const text = await readFileAsText(file);
@@ -2413,6 +2482,22 @@
             pendingAtt = { kind: "file", name: f.name, mime: f.type || "" };
           }
           renderAttachPreview();
+          if (pendingAtt && pendingAtt.kind === "image") {
+            const att = pendingAtt;
+            att.ocrState = "reading";
+            renderAttachPreview();
+            const job = ocrImage(att.rawUrl || att.dataUrl)
+              .then((t) => {
+                att.ocrText = t;
+                att.ocrState = looksReadable(t) ? "done" : "empty";
+              })
+              .catch(() => { att.ocrState = "failed"; })
+              .then(() => {
+                delete att.rawUrl;
+                if (pendingAtt === att) renderAttachPreview();
+              });
+            pendingOcr = { att: att, promise: job };
+          }
         });
       }
 
