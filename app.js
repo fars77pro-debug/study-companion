@@ -2090,7 +2090,7 @@
       let modelFails = 0;
       let modelPausedUntil = 0;
 
-      function modelSystemPrompt() {
+      function modelSystemPrompt(knowledge) {
         const cfg = streamCfg();
         const subs = cfg ? cfg.subjects.map((s) => s.name).join("، ") : "غير محددة";
         const open = tasks.filter((t) => !t.done).map((t) => t.title).slice(0, 5).join("، ") || "مفيش";
@@ -2103,16 +2103,18 @@
           "لو السؤال بعيد عن المذاكرة أو عن التطبيق: رد في سطر واحد مفيد، وبعدها رجّع الكلام للمذاكرة في سطر تاني.",
           `الشعبة: ${cfg ? cfg.name : "غير محددة"}. المواد: ${subs}.`,
           `دقايق المذاكرة النهاردة: ${stats.minutes || 0} من ${stats.goalMinutes || 120}.`,
-          `المهام المفتوحة: ${open}. المواعيد: ${lessonsTxt}.`
-        ].join("\n");
+          `المهام المفتوحة: ${open}. المواعيد: ${lessonsTxt}.`,
+          knowledge ? "تحت المعلومات دي معلومات موثوقة من التطبيق عن السؤال. استخدم الحقائق اللي فيها وأعد صياغتها بكلماتك إنت. ممنوع تنسخها حرفيًا، وممنوع ترد بنص جاهز." : "",
+          knowledge ? "المعلومات:\n" + knowledge : ""
+        ].filter(Boolean).join("\n");
       }
 
-      async function askModel(text, att) {
+      async function askModel(text, att, knowledge) {
         if (modelFails >= 3 && Date.now() < modelPausedUntil) throw new Error("paused");
         let user = text;
         if (att && att.kind === "text" && att.text) user = text + "\n\n[محتوى ملف " + att.name + "]\n" + att.text.slice(0, 6000);
         if (att && att.kind === "image") user = text + "\n\n[الطالب أرفق صورة، وإنت مش بتشوف الصور. قول له كده واطلب منه يكتب اللي فيها.]";
-        const body = JSON.stringify({ model: "openai-fast", messages: [{ role: "system", content: modelSystemPrompt() }, { role: "user", content: user }] });
+        const body = JSON.stringify({ model: "openai-fast", messages: [{ role: "system", content: modelSystemPrompt(knowledge || "") }, { role: "user", content: user }] });
         for (let attempt = 0; attempt < 2; attempt++) {
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 12000);
@@ -2220,25 +2222,32 @@
         } catch (e) {}
       }
 
+      function entryFacts(entry, q) {
+        if (!entry) return "";
+        try {
+          const ctx = coachContext();
+          const body = typeof entry.answer === "function" ? entry.answer(ctx, q) : entry.answer;
+          return String(body || "").trim();
+        } catch (e) { return ""; }
+      }
+
       async function resolveMessage(msg) {
         if (msg.status === "done") return;
-        const covered = coachMatch(msg.content || "");
-        if (covered) {
-          finishMessage(msg, coachReply(msg.content || "", msg.att || null), "local");
-          return;
-        }
         if (!navigator.onLine) {
           msg.status = "pending";
           saveHistory();
           renderAiChat();
           return;
         }
+        const entry = coachMatch(msg.content || "");
+        const knowledge = entryFacts(entry, msg.content || "");
         try {
-          const answer = await askModel(msg.content || "", msg.att || null);
+          const answer = await askModel(msg.content || "", msg.att || null, knowledge);
           finishMessage(msg, answer, "model");
         } catch (e) {
           logGap(msg);
-          finishMessage(msg, coachReply(msg.content || "", msg.att || null), "local");
+          const fallback = entry && entry.tag === "dynamic" ? knowledge : catchAllReply(msg.content || "");
+          finishMessage(msg, fallback || catchAllReply(msg.content || ""), "local");
         }
       }
 
