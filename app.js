@@ -557,7 +557,7 @@
         } else {
           ringNotification("خلصت الراحة", "يلا بينا نذاكر.");
           playVoice("break");
-          setTimeout(() => playVoice("study"), 2600);
+          setTimeout(() => playVoice("study", true), 2600);
         }
 
         if (phase === "focus") {
