@@ -1798,6 +1798,9 @@
     .gap-list { overflow-y: auto; max-height: 45vh; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.78rem; color: var(--text); }
     .gap-row { background: var(--surface-soft); border-radius: 10px; padding: 0.4rem 0.55rem; line-height: 1.7; }
     .gap-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .gap-count { font-size: 0.76rem; color: #d4af6a; font-weight: 700; }
+    .gap-feedback { font-size: 0.74rem; color: var(--text-muted); min-height: 1em; }
+    .gap-actions .hidden { display: none; }
   </style>
 </head>
 <body>
@@ -1805,7 +1808,7 @@
     <div class="entry-inner">
       <div class="entry-brand">
         <span class="entry-kicker">رفيق المذاكرة المتكامل • ٣ث</span>
-        <h1>اختار شعبتك الأول</h1>
+        <h1>اختار شعبتك</h1>
         <p>اختيار الشعبة بيظبط موادك، وخطة مذاكرتك، وأوقات كل مادة، والمساعد اللي جوه التطبيق.</p>
       </div>
       <div class="stream-grid" id="streamGrid"></div>
@@ -2299,12 +2302,14 @@
           <strong>أسئلة المساعد ما غطاهاش</strong>
           <button class="icon-btn" id="gapCloseBtn" type="button">✕</button>
         </div>
-        <p class="gap-note">ده سجل على الجهاز ده بس. مش بيتبعت لحد لوحده، وبيوصلك بس لو صاحب الجهاز صدّره.</p>
+        <p class="gap-note">دي أسئلة المساعد ما عرفهاش. بتفضل على الجهاز ده ومش بتتبعت لحد لوحده، وإنت اللي تبعتها لو حبيت. بعتها هو اللي بيخلي التطبيق يتحسن.</p>
+        <p class="gap-count" id="gapCount"></p>
         <div class="gap-list" id="gapList"></div>
         <div class="gap-actions">
-          <button class="btn btn-primary" id="gapExportBtn" type="button">تصدير كملف نصي</button>
+          <button class="btn btn-primary" id="gapShareBtn" type="button">ابعت الأسئلة</button>
           <button class="btn" id="gapClearBtn" type="button">مسح السجل</button>
         </div>
+        <p class="gap-feedback" id="gapFeedback"></p>
       </div>
     </div>
 
