@@ -2673,10 +2673,18 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="corpus.js?v=1796630556"></script>
-  <script src="app.js?v=1796630556"></script>
+  <script src="corpus.js?v=1796631267"></script>
+  <script src="app.js?v=1796631267"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloadedOnce = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadController) { hadController = true; return; }
+        if (reloadedOnce) return;
+        reloadedOnce = true;
+        location.reload();
+      });
       window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
     }
   </script>
