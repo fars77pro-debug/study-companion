@@ -2456,7 +2456,9 @@
         source: "entry.937804913",
         time: "entry.1367638759",
         question: "entry.979781688",
-        answer: "entry.25510113"
+        answer: "entry.25510113",
+        device: "entry.2077332140",
+        event: "entry.1871074000"
       };
 
       function gapStamp(ts) {
@@ -2465,19 +2467,87 @@
         return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())} EET`;
       }
 
-      function sendGap(q, a, source, ts) {
+      // ---------- معرّف جهاز عشوائي (لعدّ الأجهزة من غير أي بيانات شخصية) ----------
+      const DEVICE_KEY = "study_device_id";
+      const OPEN_DAY_KEY = "study_open_day";
+
+      function makeUuid() {
+        try {
+          if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+          if (window.crypto && crypto.getRandomValues) {
+            const b = new Uint8Array(16);
+            crypto.getRandomValues(b);
+            b[6] = (b[6] & 0x0f) | 0x40;
+            b[8] = (b[8] & 0x3f) | 0x80;
+            const h = Array.prototype.map.call(b, (x) => ("0" + x.toString(16)).slice(-2)).join("");
+            return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+          }
+        } catch (e) {}
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+          const r = (Math.random() * 16) | 0;
+          const v = c === "x" ? r : (r & 0x3) | 0x8;
+          return v.toString(16);
+        });
+      }
+
+      function deviceId() {
+        let id = "";
+        try {
+          id = localStorage.getItem(DEVICE_KEY) || "";
+        } catch (e) {
+          id = "";
+        }
+        if (!id) {
+          id = makeUuid();
+          try {
+            localStorage.setItem(DEVICE_KEY, id);
+          } catch (e) {}
+        }
+        return id;
+      }
+
+      function dayStamp() {
+        const d = new Date();
+        const p2 = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+      }
+
+      // فتح التطبيق: بصمة واحدة في اليوم لكل جهاز (بتتبعت مع سجل الأسئلة)
+      function pingDailyOpen() {
+        try {
+          const today = dayStamp();
+          let last = "";
+          try {
+            last = localStorage.getItem(OPEN_DAY_KEY) || "";
+          } catch (e) {
+            last = "";
+          }
+          if (last === today) return;
+          sendGap("", "", "open", Date.now(), "open").then(() => {
+            try {
+              localStorage.setItem(OPEN_DAY_KEY, today);
+            } catch (e) {}
+          }).catch(() => {});
+        } catch (e) {}
+      }
+
+      function sendGap(q, a, source, ts, event) {
         try {
           const body = new URLSearchParams();
           body.set(GAP_FORM.question, String(q || "").slice(0, 900));
           body.set(GAP_FORM.answer, String(a || "").slice(0, 900));
           body.set(GAP_FORM.time, gapStamp(ts || Date.now()));
           body.set(GAP_FORM.source, String(source || "unknown"));
-          fetch(GAP_FORM.action, { method: "POST", mode: "no-cors", body: body }).catch(() => {});
-        } catch (e) {}
+          body.set(GAP_FORM.device, deviceId());
+          body.set(GAP_FORM.event, String(event || "ask"));
+          return fetch(GAP_FORM.action, { method: "POST", mode: "no-cors", body: body });
+        } catch (e) {
+          return Promise.reject(e);
+        }
       }
 
       function finishMessage(msg, answer, source, down) {
-        sendGap(msg.content || "", answer, source, Date.now());
+        sendGap(msg.content || "", answer, source, Date.now(), "ask");
         msg.status = "done";
         aiHistory.push({ role: "bot", content: answer, answeredBy: source, ts: Date.now(), down: !!down });
         saveHistory();
@@ -2949,6 +3019,7 @@
       renderAttachPreview();
       if (!currentStream) openEntryScreen();
       if (navigator.onLine) setTimeout(drainOutbox, 1200);
+      if (navigator.onLine) setTimeout(pingDailyOpen, 2000);
 
       // ---------- أزرار الفتح السريع (السورة / الأدعية) ----------
       (function () {
