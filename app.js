@@ -2254,6 +2254,26 @@
         return "اكتب في سطر واحد إنت واقف فين في " + sn + " (باب معين، أو مسألة، أو إنك مش عارف تبدأ).\nوأنا أقسّمها معاك لبلوك واحد تقدر تعمله النهاردة.\nولو سؤالك عن التطبيق نفسه، اكتب «التطبيق ده».";
       }
 
+      function durationHint(q) {
+        const n = coachNorm(q || "");
+        if (!n) return "";
+        let mins = 0;
+        if (/نص\s*ساع/.test(n)) mins = 30;
+        else {
+          const h = n.match(/(\d+)\s*ساع/);
+          const m = n.match(/(\d+)\s*دقيق/);
+          if (h) mins = parseInt(h[1], 10) * 60;
+          else if (m) mins = parseInt(m[1], 10);
+          else if (n.indexOf("ساعتين") !== -1) mins = 120;
+          else if (/(^|\s)ساعه(\s|$)/.test(n)) mins = 60;
+        }
+        if (!mins || mins < 15 || mins > 600) return "";
+        const ar = (v) => String(v).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
+        const blocks = Math.max(1, Math.round(mins / 30));
+        if (blocks === 1) return "وإنت قلت " + ar(mins) + " دقيقة، فخدها بلوك واحد ٢٥ دقيقة و٥ دقايق راحة، والباقي مراجعة سريعة للغلط.";
+        return "وإنت قلت " + ar(mins) + " دقيقة، فقسّمها " + ar(blocks) + " بلوك ٢٥ دقيقة و٥ دقايق راحة بينهم، وآخر ١٠ دقايق راجع الغلط بس.";
+      }
+
       function coachReply(q, att) {
         if (att && att.kind === "image") return imageNote(att);
         const ctx = coachContext();
@@ -2261,11 +2281,20 @@
         if (!entry) return catchAllReply(q);
         const body = typeof entry.answer === "function" ? entry.answer(ctx, q) : entry.answer;
         const tag = entry.tag || "misc";
+        const asked = subjectFromQuestion(q);
         const opener = entry.noOpener ? "" : pickFresh(null, "open_" + entry.id, OPENERS[tag] || OPENERS.misc);
-        const tail = personalTail(tag, subjectFromQuestion(q));
+        const tail = personalTail(tag, asked);
         const closer = Math.random() < 0.35 ? pickFresh(null, "close_" + entry.id, CLOSERS) : "";
         let out = opener ? opener + "\n" + body : body;
         if (tail) out += "\n" + tail;
+        const cfgNow = streamCfg();
+        if (asked && cfgNow && !cfgNow.subjects.some((x) => coachNorm(x.name) === coachNorm(asked))) {
+          out += "\nملاحظة: " + asked + " مش من مواد شعبة " + cfgNow.name + "، فخدها كمعلومة عامة ومتحطهاش في خطة يومك.";
+        }
+        if (!/دقيق|ساع/.test(String(body))) {
+          const dh = durationHint(q);
+          if (dh) out += "\n" + dh;
+        }
         if (closer) out += "\n" + closer;
         if (att && att.kind === "text") out = fileNote(att) + "\n\n" + out;
         return out;
@@ -2288,6 +2317,8 @@
           "اكتب نص عادي من غير ماركداون: مفيش نجوم ولا شرطات مائلة ولا عناوين.",
           "لو السؤال بعيد عن المذاكرة أو عن التطبيق: رد في سطر واحد مفيد، وبعدها رجّع الكلام للمذاكرة في سطر تاني.",
           "لو سألك عن نفسك أو عن الموديل: قول إنك مساعد التطبيق، وشغال على موديل openai/gpt-oss-120b عن طريق بوابة التطبيق (Groq). متقولش إنك ChatGPT ولا إنك من OpenAI.",
+          "لو سلّم عليك أو سأل عن حالك، رد بتحية قصيرة واسأله يبدأ بإيه؛ متتكلمش عن نفسك ولا عن الموديل غير لو سأل صراحة.",
+          "لو الكلام مش مفهوم أو ناقص، اسأل سؤال واحد محدد عن اللي يقصده. ممنوع تخمّن معنى كلام غير واضح.",
           "ممنوع تخترع أرقام أو قيود الطالب مقالها: لو قال «ساعة» خطط لساعة، لو قال «٣ خطوات» اعمل ٣، ولو مقالش مدة متقولش «٢٥ دقيقة» كأنها حقيقته — قول «بلوك صغير» أو اسأله.",
           "لو سأل عن مادة مش من مواد شعبته: اشرح طريقة مذاكرتها لو ده مفيد، بس متقولوش يبدأ بيها ومتحطهاش في خطته.",
           "لو طلب امتحان: لو المادة مش واضحة اسأله عنها في سطر، ولو واضحة اكتب ٣ إلى ٥ أسئلة حقيقية على المادة دي وإجابة نموذجية قصيرة.",
